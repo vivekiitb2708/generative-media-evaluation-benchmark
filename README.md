@@ -1,0 +1,66 @@
+# GenMediaBench
+
+[![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
+
+**How much did a generated or processed output change from a known target?** Compare aligned images, short video clips and PCM audio. Inspect individual errors in an offline dashboard or consume JSON in a regression test.
+
+[Signal explorer source](index.html) · [Example report](example.json) · [Metrics](#metrics) · [Limitations](#limitations)
+
+## Try it in two minutes
+
+Download the repository and open **index.html** in your browser. Switch between Image, Video and Audio to explore nine synthetic comparisons. Use **Open JSON** to inspect a local report. Files stay in your browser.
+
+For the CLI, use Python 3.10+ with FFmpeg and ffprobe on PATH. Run from the repository root.
+
+```bash
+python -m pip install .
+genmediabench --demo runs/first -o report.json
+python -m unittest -v
+```
+
+Use a fresh demo directory each time. The command synthesizes a checker pattern, a moving lossless clip and a 440 Hz tone, then produces mild and severe perturbations. Open report.json in the viewer.
+
+| Control | Diagnostic | Identical | Mild | Severe |
+|---|---|---:|---:|---:|
+| Checker noise | Pixel MAE | 0 | 0.03137 | 0.12549 |
+| Exposure flicker | Temporal error | 0 | 0.06275 | 0.25098 |
+| Tone gain | Sample RMSE | 0 | 0.17263 | 0.49405 |
+
+The severe clip alternates between +32 and −32 RGB levels. The expected temporal error is 64/255. The tests check this calculation independently of the saved report.
+
+## Evaluate your own outputs
+
+Save a JSON array as pairs.json. Use the same case ID for variants of one target. Paths resolve relative to the manifest. Each combination of ID, variant and kind must be unique.
+
+```json
+[
+  {"id":"scene-01","kind":"image","variant":"baseline","reference":"target.png","candidate":"before.png"},
+  {"id":"scene-01","kind":"image","variant":"new","reference":"target.png","candidate":"after.png"}
+]
+```
+
+Run `genmediabench --manifest pairs.json -o results.json`. Choose a new output filename to avoid overwriting earlier reports. The viewer accepts gmb/1 JSON up to 5 MB and 10,000 rows. Record the model version, seed, prompt, preprocessing and decoder version alongside each experiment.
+
+## Metrics
+
+| Kind | Field | Calculation |
+|---|---|---|
+| image, video | pixel_mae | Mean absolute RGB error after dividing 8-bit channels by 255 |
+| image | edge_error | Average of mean absolute first differences of RGB error across each available spatial axis |
+| video | temporal_error | Mean absolute first difference of RGB error across frames |
+| audio | sample_rmse | Root mean squared sample error after dividing PCM16 by 32768 |
+| audio | rail_fraction | Fraction of candidate samples equal to −32768 or 32767 |
+
+A lower difference indicates closer alignment. A rail hit can occur without clipping. Compare like cases within each metric. Chart scales are independent.
+
+## Limitations
+
+- **Scope.** Synthetic controls validate the calculations. No model leaderboard, prompt adherence scores, perceptual validation or human preference study is included.
+- **Alignment.** Match dimensions, frame counts, channel counts and rates before evaluation. Use constant frame rates and at least two frames. Start times and timestamps are unchecked. A one-frame shift can dominate the error.
+- **Formats.** Use opaque RGB stills, short clips with a single video stream and PCM16 WAV. Images use stored orientation and RGB conversion. Video ignores audio and rotation metadata. Audio runs separately.
+- **Resources.** Use trusted local manifests and small files. Clips decode fully into memory as floating-point arrays. A 10-second 1080p clip at 30 fps takes about 15 GB per RGB array before intermediates.
+- **Reproducibility.** CI checks the included lossless fixtures. Decoder and color conversion differences may affect other formats.
+
+## Project
+
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.1.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.

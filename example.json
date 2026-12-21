@@ -1,0 +1,86 @@
+{
+  "schema": "gmb/1",
+  "rows": [
+    {
+      "id": "Checker noise",
+      "variant": "Reference",
+      "kind": "image",
+      "metrics": {
+        "pixel_mae": 0.0,
+        "edge_error": 0.0
+      }
+    },
+    {
+      "id": "Exposure flicker",
+      "variant": "Reference",
+      "kind": "video",
+      "metrics": {
+        "pixel_mae": 0.0,
+        "temporal_error": 0.0
+      }
+    },
+    {
+      "id": "Tone gain",
+      "variant": "Reference",
+      "kind": "audio",
+      "metrics": {
+        "sample_rmse": 0.0,
+        "rail_fraction": 0.0
+      }
+    },
+    {
+      "id": "Checker noise",
+      "variant": "Mild",
+      "kind": "image",
+      "metrics": {
+        "pixel_mae": 0.03137255,
+        "edge_error": 0.0627451
+      }
+    },
+    {
+      "id": "Exposure flicker",
+      "variant": "Mild",
+      "kind": "video",
+      "metrics": {
+        "pixel_mae": 0.03137255,
+        "temporal_error": 0.0627451
+      }
+    },
+    {
+      "id": "Tone gain",
+      "variant": "Mild",
+      "kind": "audio",
+      "metrics": {
+        "sample_rmse": 0.17263481,
+        "rail_fraction": 0.0
+      }
+    },
+    {
+      "id": "Checker noise",
+      "variant": "Severe",
+      "kind": "image",
+      "metrics": {
+        "pixel_mae": 0.1254902,
+        "edge_error": 0.25098039
+      }
+    },
+    {
+      "id": "Exposure flicker",
+      "variant": "Severe",
+      "kind": "video",
+      "metrics": {
+        "pixel_mae": 0.1254902,
+        "temporal_error": 0.25098039
+      }
+    },
+    {
+      "id": "Tone gain",
+      "variant": "Severe",
+      "kind": "audio",
+      "metrics": {
+        "sample_rmse": 0.49405438,
+        "rail_fraction": 0.53
+      }
+    }
+  ]
+}
