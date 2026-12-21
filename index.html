@@ -1,163 +1,286 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GenMediaBench · Signal explorer</title>
+<title>Fidelity — Product image review | GenMediaBench</title>
 <style>
-*{box-sizing:border-box}body{background:#f5f6fa;color:#151934;font:16px system-ui;margin:0}main{max-width:1100px;margin:auto;padding:0 5%}nav,header,.line,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}nav,footer{padding:22px 0;border-bottom:1px solid #dddfe9}b{letter-spacing:-.6px;font-size:19px}b i{color:#5341ee;font-style:normal}a{color:inherit}header{padding:54px 0}small,footer{font:12px monospace;letter-spacing:.08em;color:#5447d8}h1{font-size:clamp(40px,6vw,70px);letter-spacing:-.065em;line-height:1.04;margin:14px 0}p{color:#585f77;line-height:1.6;margin:8px 0}svg{width:36%;overflow:visible}section{border:1px solid #dedfea;border-radius:20px;padding:30px;background:white;box-shadow:0 12px 32px #27275808}button,select{font:inherit;font-size:14px;font-weight:550;background:white;color:inherit;border:1px solid #dcdeea;padding:11px 16px;border-radius:9px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#5542ed}button[aria-pressed=true],#open{background:#4736df;color:white;border-color:#4736df}.line{flex-wrap:wrap}h2{letter-spacing:-1px;margin:0}article{padding:24px 0 8px;border-top:1px solid #e4e6ee;margin-top:24px}.row{margin:15px 0;font:14px monospace}.row span{width:23%;overflow-wrap:anywhere}.row div{flex:1;background:#f0effa;border-radius:4px;height:14px}.row i{display:block;background:linear-gradient(90deg,#4736df,#9686ff);height:100%;border-radius:4px}.row strong{min-width:90px;text-align:right}article p,section>p{font-size:14px}footer{letter-spacing:0;color:#505674;flex-wrap:wrap}#error{color:#a32135}#status{margin:20px 0 0} @media(max-width:650px){svg{display:none}header{padding:30px 0}section{padding:16px}button{padding:10px}nav a{font-size:13px}.row{gap:8px}.row span{width:30%}}
+*{box-sizing:border-box}body{margin:auto;max-width:1250px;padding:0 5%;background:#f8f8f4;color:#142f2b;font:16px/1.5 system-ui}nav,footer,.line,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav,footer{padding:22px 0;border-bottom:1px solid #d4dbd4}nav strong{font-size:21px;letter-spacing:-1px}nav strong:before{content:'◈';font-size:26px;color:#007b63;margin-right:9px}a{color:inherit;text-underline-offset:4px}nav a,footer{font-size:14px}header{margin:48px 0 26px;display:grid;grid-template-columns:1.5fr 1fr;gap:30px;align-items:end}h1,h2{font:normal clamp(44px,5.4vw,77px)/1 Georgia;letter-spacing:-.055em;margin:10px 0}h2{font-size:37px}em{color:#08765c}small{font:600 12px monospace;letter-spacing:.11em;text-transform:uppercase;color:#357565}p{color:#50615e;margin:8px 0 15px}button,.cta,select,.drop{border:1px solid #cbd6d1;border-radius:9px;background:#fff;color:inherit;padding:11px 15px;font:600 14px system-ui;cursor:pointer;text-decoration:none}button:hover,.drop:hover,.over{border-color:#00896b;background:#e6f3eb}.cta,.primary,.primary:hover{display:inline-block;color:white;background:#10594a;border-color:#10594a}.primary:hover,.cta:hover{background:#07392f}
+main{background:white;border:1px solid #dbe0db;border-radius:21px;padding:20px;box-shadow:0 15px 40px #122c2110}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:26px;margin-top:18px}.frame{position:relative;background:#e3e9e6;border-radius:13px;overflow:hidden;aspect-ratio:1.35}
+canvas{height:100%;width:100%;object-fit:contain;position:absolute;inset:0}#topper{background:#e3e9e6}.frame span{position:absolute;top:14px;padding:5px 10px;border-radius:6px;background:#102d29dc;color:white;font:12px system-ui}.frame span:first-of-type{left:14px}.frame span:last-of-type{right:14px}
+#divider{position:absolute;height:100%;width:2px;background:white;left:50%;box-shadow:0 0 5px #0004}#divider:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;border-radius:50%;padding:7px 11px;box-shadow:0 2px 12px #0002}
+#slide{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}.frame:focus-within{outline:3px solid #01705b}
+.tabs{justify-content:flex-start;gap:6px;margin-top:12px}.tabs button{font-size:13px;padding:8px 12px;border:0}.tabs [aria-pressed=true]{background:#dff3eb;color:#06503d}
+aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6px 12px;border-radius:24px;font:bold 13px system-ui;color:#794606}#badge.PASS{background:#daf7e9;color:#06503d}#badge.FAIL{background:#fce2df;color:#892f25}aside h2{margin:16px 0;font-size:32px}dl{margin:20px 0}dl div{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #e1e6df;font-size:14px}dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+#hint,aside p,details{font-size:14px;color:#516562}summary{cursor:pointer}details{margin:18px 0}.drop{display:block;text-align:center;padding:18px 8px;border:1px dashed #7b9e94;overflow-wrap:anywhere;min-width:0}.drop input{display:block;font:12px system-ui;width:100%;margin-top:9px}.drops{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin:16px 0}#err{color:#a03522}#err:empty{display:none}#pilot{background:#103e35;color:white;padding:5%;border-radius:18px;margin:36px 0}#pilot p,#pilot small{color:#d1e5df}#pilot p{max-width:620px}#pilot .cta{background:#d4f5c3;color:#123b31}footer{margin-bottom:30px}select{max-width:100%}[hidden]{display:none!important}
+@media(max-width:780px){header,.grid,.drops{grid-template-columns:1fr;gap:10px}header{margin-top:28px}main{padding:12px}aside{padding:8px}nav{gap:7px}nav a{font-size:12px}nav strong{font-size:18px}.frame{aspect-ratio:1.15}.tabs button{padding:7px}h2{font-size:31px}}
 </style>
-<main>
-<nav><b><i>◩</i> GenMediaBench</b><a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark">GitHub ↗</a></nav>
-<header><div><small>01 / SIGNAL EXPLORER</small><h1>Measure the<br>difference.</h1><p>Compare images, video and audio against a reference.<br>Inspect each signal separately.</p></div><svg aria-hidden="true" viewBox="0 0 320 180"></svg></header>
-<div class="line"><div id="tabs"></div><div><button id="reset">Demo</button> <button id="open">Open JSON ↑</button><input hidden type="file" accept=".json" id="file"></div></div>
-<p id="error" role="alert"></p>
-<section><div class="line"><h2 id="heading"></h2><select aria-label="Case" id="cases"></select></div>
-<p id="status"></p><div id="charts"></div><p>Each scale runs from zero to the largest value shown. Lower error means closer agreement with the reference. Rail fraction measures full-scale samples.</p></section>
-<footer><span>v0.2.0 · Signal reports</span><a href="FIDELITY.md">Product audit guide ↗</a><a href="example.json" download>Download demo JSON ↓</a><a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark#metrics">Metric guide ↗</a></footer>
+<nav><strong>Fidelity</strong><div class="line"><a href="signals.html">Signal explorer</a><a href="#pilot">Pilot pricing</a><a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark">GitHub ↗</a></div></nav>
+<header><div><small>GenMediaBench / Product photography</small><h1>Did the edit change<br><em>the product?</em></h1></div>
+<div><p>Compare catalogue photos before and after a background edit. Spot colour shifts and missing details before publishing.</p><button class="primary" id="start">Check my images ↑</button> <button id="demo">Try a sample</button></div></header>
+<main id="studio">
+<div class="line"><small id="source">Synthetic jewellery demo</small><select aria-label="Example" id="sample"><option value="stone">Missing accent stone</option><option value="colour">Changed gemstone colour</option><option value="clean">Background only</option></select></div>
+<div id="uploads" hidden><p>Use aligned, same-size PNG or JPEG images up to 2 megapixels and 12 MB each. Photos stay in this tab.</p>
+<div class="drops"><label class="drop">1 · Drop original<input type="file" accept="image/png,image/jpeg"></label><label class="drop">2 · Drop edit<input type="file" accept="image/png,image/jpeg"></label><label class="drop">Optional · White product mask<input type="file" accept="image/png,image/jpeg"></label></div>
+<div class="line"><select id="mode" aria-label="Foreground selection"><option value="auto">Auto · transparency or plain backdrop</option><option value="full">Compare entire image</option></select><button id="clear">Clear files</button><button class="primary" id="run">Run comparison</button></div>
+<p>For textured backgrounds, supply a black-and-white mask with the product in white. A supplied mask overrides auto selection.</p></div>
+<p id="err" role="alert"></p>
+<div class="grid" id="result"><div>
+<div class="frame"><canvas id="base"></canvas><canvas id="topper"></canvas><span>Original</span><span>Edit</span><div id="divider"></div><input type="range" id="slide" aria-label="Reveal original" value="50"></div>
+<div class="tabs"><button aria-pressed="true">Compare</button><button>Change map</button><button>Product mask</button></div><p id="hint"></p></div>
+<aside aria-live="polite"><div class="line"><b id="badge"></b><small id="method"></small></div><h2 id="title"></h2><p id="advice"></p>
+<dl><div><dt>Product area changed</dt><dd id="area"></dd></div><div><dt>Mean colour difference · ΔE76</dt><dd id="delta"></dd></div><div><dt>Structural similarity · SSIM</dt><dd id="ssim"></dd></div></dl>
+<button class="primary" id="report">Download audit ↓</button> <button id="json">JSON ↓</button>
+<p>HTML audits include image previews. Check the mask and review flagged details manually.</p></aside></div>
+<details><summary>How are decisions made?</summary><p>Pixels count as changed at ΔE76 ≥ 10 or when opacity falls below 50%. A change of 15% or more, or masked SSIM below 0.75, triggers Fail. Review starts at 0.5%, SSIM below 0.97, lost opacity or a cluster of at least 16 pixels. Other pairs pass. These provisional thresholds can miss subtle edits. Lighting and misalignment can cause false alarms.</p><p>Automatic selection uses original transparency or removes similar colours connected to the border. It can miss fine edges and enclosed holes. Confirm the mask before relying on results. This tool does not count stones or verify authenticity.</p></details>
 </main>
+<section id="pilot"><small>Human review pilot</small><h2>US$99 for up to 100 pairs</h2><p>Get a manually checked list of suspected changes, their locations and recommended corrections. Start with five sample pairs to confirm fit. Retouching and reshoots are excluded.</p>
+<a class="cta" href="mailto:vivekiitb2708@gmail.com?subject=Fidelity%20pilot%20enquiry&amp;body=Product%20category%3A%20%0APair%20count%3A%20%0ARequested%20turnaround%3A%20">Enquire by email ↗</a><p>vivekiitb2708@gmail.com · Agree on timing and secure file transfer before sending images.</p></section>
+<footer>GenMediaBench Fidelity · v0.3.0<a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/blob/main/FIDELITY.md">Read the methodology ↗</a></footer>
+<script id="engine">
+function neighbours(i,w,h,diagonal,fn){
+ const x=i%w,y=Math.floor(i/w)
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+  if((dx||dy)&&(diagonal||!dx||!dy)&&x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h)fn(i+dx+dy*w)
+ }
+}
+function segment(a,w,h,provided,full){
+ const n=w*h,m=new Uint8Array(n)
+ let method=provided?'Custom mask':full?'Whole frame':'Alpha',alpha=false
+ for(let i=0;i<n;i++){
+  const j=i*4
+  alpha ||= a[j+3]<128
+  m[i]=provided?provided[j+3]>=128&&(.299*provided[j]+.587*provided[j+1]+.114*provided[j+2]>=128):full||a[j+3]>=128
+  if(provided&&m[i]&&a[j+3]<128)throw Error('Mask includes transparent original pixels.')
+ }
+ if(!provided&&!full&&!alpha){
+  method='Border estimate'
+  const edge=[]
+  for(let i=0;i<n;i++)if(i<w||i>=n-w||i%w===0||i%w===w-1)edge.push(i)
+  const bg=[0,1,2].map(k=>edge.map(i=>a[4*i+k]).sort((x,y)=>x-y)[edge.length>>1])
+  const q=new Int32Array(n)
+  let end=0
+  function visit(i){
+   if(m[i]&&(a[i*4]-bg[0])**2+(a[i*4+1]-bg[1])**2+(a[i*4+2]-bg[2])**2<=30**2){
+    m[i]=0;q[end++]=i
+   }
+  }
+  edge.forEach(visit)
+  if(end<edge.length*.75)throw Error('Uneven backdrop. Supply a mask or compare the entire image.')
+  for(let j=0;j<end;j++)neighbours(q[j],w,h,false,visit)
+ }
+ const size=m.reduce((x,y)=>x+y,0)
+ if(!size)throw Error('No product found. Supply a mask or choose the entire image.')
+ return {m,size,method}
+}
+const rgb=Array.from({length:256},(_,i)=>i/255<=.04045?i/3294.6:((i/255+.055)/1.055)**2.4)
+function xyz(t){return t>(6/29)**3?Math.cbrt(t):t*841/108+4/29}
+function lab(p,k){
+ const r=rgb[p[k]],g=rgb[p[k+1]],b=rgb[p[k+2]]
+ const x=xyz((.4124564*r+.3575761*g+.1804375*b)/.95047)
+ const y=xyz(.2126729*r+.7151522*g+.072175*b)
+ const z=xyz((.0193339*r+.119192*g+.9503041*b)/1.08883)
+ return [116*y-16,500*(x-y),200*(y-z)]
+}
+// Rolling column sums implement 7x7 foreground-only SSIM with reflected edges.
+function ssim(a,b,m,w,h,size){
+ const cols=new Float64Array(6*w),s=new Float64Array(6)
+ const reflect=(i,n)=>i<0?-1-i:i>=n?2*n-1-i:i
+ function row(r,sign){
+  const start=reflect(r,h)*w
+  for(let x=0;x<w;x++){
+   const i=start+x,j=4*i,k=6*x
+   if(!m[i])continue
+   const u=(.299*a[j]+.587*a[j+1]+.114*a[j+2])/255
+   const v=b[j+3]<128?0:(.299*b[j]+.587*b[j+1]+.114*b[j+2])/255
+   cols[k]+=sign;cols[k+1]+=sign*u;cols[k+2]+=sign*v
+   cols[k+3]+=sign*u*u;cols[k+4]+=sign*v*v;cols[k+5]+=sign*u*v
+  }
+ }
+ function column(x,sign){const k=6*reflect(x,w);for(let t=0;t<6;t++)s[t]+=sign*cols[k+t]}
+ let sum=0
+ for(let y=-3;y<3;y++)row(y,1)
+ for(let y=0;y<h;y++){
+  row(y+3,1);s.fill(0)
+  for(let x=-3;x<3;x++)column(x,1)
+  for(let x=0;x<w;x++){
+   column(x+3,1)
+   if(m[y*w+x]){
+    const n=s[0],u=s[1]/n,v=s[2]/n
+    sum+=(2*u*v+.0001)/(u*u+v*v+.0001)*(2*(s[5]/n-u*v)+.0009)/((s[3]+s[4])/n-u*u-v*v+.0009)
+   }
+   column(x-3,-1)
+  }
+  row(y-3,-1)
+ }
+ return Math.min(1,Math.max(-1,sum/size))
+}
+function inspect(a,b,w,h,mask,full=false){
+ if(w<7||h<7||w*h>2000000)throw Error('Choose images at least 7 × 7 and at most 2 megapixels.')
+ const {m,size,method}=segment(a,w,h,mask,full)
+ const flags=new Uint8Array(w*h),heat=new Uint8ClampedArray(a.length)
+ let lost=0,changed=0,total=0,largest=0,box=null
+ for(let i=0;i<m.length;i++){
+  const j=i*4
+  heat[j+3]=255
+  if(!m[i])continue
+  const missing=b[j+3]<128
+  const [l,x,y]=lab(a,j),[p,q,r]=missing?[0,0,0]:lab(b,j)
+  const d=Math.hypot(l-p,x-q,y-r)
+  total+=d
+  if(missing)lost++
+  if(d>=10||missing){changed++;flags[i]=1}
+  heat.set(missing?[255,26,147]:d>=10?[255,Math.min(180,60+d),48]:[30,70,72],j)
+ }
+ const queue=new Int32Array(m.length)
+ for(let i=0;i<m.length;i++)if(flags[i]){
+  let end=0,left=w,right=0,top=h,bottom=0
+  function add(k){if(flags[k]){queue[end++]=k;flags[k]=0}}
+  add(i)
+  for(let j=0;j<end;j++){
+   const k=queue[j],x=k%w,y=Math.floor(k/w)
+   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)
+   neighbours(k,w,h,true,add)
+  }
+  if(end>largest){largest=end;box=[left,top,right+1,bottom+1]}
+ }
+ const score=ssim(a,b,m,w,h,size),f=changed/size
+ const verdict=f>=.15||score<.75?'FAIL':f>=.005||score<.97||lost||largest>=16?'REVIEW':'PASS'
+ return {heat,m,metrics:{verdict,method,changed_pct:f*100,mean_delta_e:total/size,masked_ssim:score,lost_alpha_pixels:lost,largest_change_xyxy:box}}
+}
+</script>
 <script>
-const $=s=>document.querySelector(s), demo={
-  "schema": "gmb/1",
-  "rows": [
-    {
-      "id": "Checker noise",
-      "variant": "Reference",
-      "kind": "image",
-      "metrics": {
-        "pixel_mae": 0.0,
-        "edge_error": 0.0
-      }
-    },
-    {
-      "id": "Exposure flicker",
-      "variant": "Reference",
-      "kind": "video",
-      "metrics": {
-        "pixel_mae": 0.0,
-        "temporal_error": 0.0
-      }
-    },
-    {
-      "id": "Tone gain",
-      "variant": "Reference",
-      "kind": "audio",
-      "metrics": {
-        "sample_rmse": 0.0,
-        "rail_fraction": 0.0
-      }
-    },
-    {
-      "id": "Checker noise",
-      "variant": "Mild",
-      "kind": "image",
-      "metrics": {
-        "pixel_mae": 0.03137255,
-        "edge_error": 0.0627451
-      }
-    },
-    {
-      "id": "Exposure flicker",
-      "variant": "Mild",
-      "kind": "video",
-      "metrics": {
-        "pixel_mae": 0.03137255,
-        "temporal_error": 0.0627451
-      }
-    },
-    {
-      "id": "Tone gain",
-      "variant": "Mild",
-      "kind": "audio",
-      "metrics": {
-        "sample_rmse": 0.17263481,
-        "rail_fraction": 0.0
-      }
-    },
-    {
-      "id": "Checker noise",
-      "variant": "Severe",
-      "kind": "image",
-      "metrics": {
-        "pixel_mae": 0.1254902,
-        "edge_error": 0.25098039
-      }
-    },
-    {
-      "id": "Exposure flicker",
-      "variant": "Severe",
-      "kind": "video",
-      "metrics": {
-        "pixel_mae": 0.1254902,
-        "temporal_error": 0.25098039
-      }
-    },
-    {
-      "id": "Tone gain",
-      "variant": "Severe",
-      "kind": "audio",
-      "metrics": {
-        "sample_rmse": 0.49405438,
-        "rail_fraction": 0.53
-      }
-    }
-  ]
-};
-const metrics={image:['pixel_mae','edge_error'],video:['pixel_mae','temporal_error'],audio:['sample_rmse','rail_fraction']};
-const copy={pixel_mae:['Pixel MAE','Mean absolute RGB difference on a 0–1 scale.'],edge_error:['Edge error','Difference in horizontal and vertical intensity changes.'],temporal_error:['Temporal error','Difference in frame-to-frame changes. Timing shifts also increase this value.'],sample_rmse:['Sample RMSE','Root mean squared difference between aligned audio samples.'],rail_fraction:['Rail fraction','Share of samples at either PCM limit. A warning sign for clipping.']};
-for(let j=0;j<36;j++){
- let d='';
- for(let x=0;x<=320;x+=2){
- let y=52+j*2.1+Math.sin(x/38+j*.077)*50*Math.sin(Math.PI*x/320)+Math.sin(x/20+j*.15)*16;
- d+=(x?'L':'M')+x+' '+y;
+const $=id=>document.getElementById(id)
+const context=c=>c.getContext('2d',{willReadFrequently:true})
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function pixels(c){return context(c).getImageData(0,0,c.width,c.height).data}
+function gem(variant){
+ const c=canvas(810,600),g=context(c)
+ g.translate(405,300)
+ const tau=2*Math.PI
+ function disc(x,y,r,fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+ function band(r,colors){
+  const grad=g.createLinearGradient(-r,-r,r,r)
+  colors.forEach((v,i)=>grad.addColorStop(i/(colors.length-1),v));disc(0,0,r,grad)
  }
- $('svg').insertAdjacentHTML('beforeend','<path fill="none" stroke="hsl('+(247-j*1.8)+' 78% 56%)" stroke-width="1.1" d="'+d+'"/>')
-}
-let data=demo, kind;
-function add(parent,tag,value=''){
- const el=document.createElement(tag);el.textContent=value;parent.append(el);return el
-}
-function select(k){
- kind=k; $('#tabs').replaceChildren();$('#cases').replaceChildren();
- for(const key of Object.keys(metrics)){
- const rows=data.rows.filter(r=>r.kind===key);
- if(!rows.length)continue;
- const btn=add($('#tabs'),'button',key[0].toUpperCase()+key.slice(1));
- btn.setAttribute('aria-pressed',key===kind);btn.onclick=()=>select(key);
- if(key===kind)for(const id of new Set(rows.map(r=>r.id)))$('#cases').add(new Option(id,id));
+ function facets(r,colors){
+  const point=(n,s)=>[Math.cos(n*tau/16)*r*s,Math.sin(n*tau/16)*r*s]
+  function poly(points,i){
+   g.fillStyle=g.strokeStyle=colors[i%colors.length];g.lineWidth=.65;g.beginPath()
+   points.forEach(p=>g.lineTo(...p));g.closePath();g.fill();g.stroke()
+  }
+  for(let i=0;i<16;i++){
+   poly([point(i,1),point(i+1,1),point(i+.5,.73)],i*3)
+   poly([point(i+.5,.73),point(i+1,1),point(i+1.5,.73)],i+2)
+   poly([point(i+.5,.73),point(i+1.5,.73),point(i+1,.48)],i+3)
+   poly([point(i,.48),point(i+.5,.73),point(i+1,.48)],i*5+1)
+  }
+  poly(Array.from({length:16},(_,i)=>point(i,.48)),1)
  }
- draw()
-}
-function draw(){
- const rows=data.rows.filter(r=>r.kind===kind&&r.id===$('#cases').value);
- $('#heading').textContent=kind[0].toUpperCase()+kind.slice(1)+' diagnostics';
- $('#status').textContent=(data===demo?'Synthetic controls · No model runs':'Local report')+' · '+rows.length+' variant(s)';
- $('#charts').replaceChildren();
- for(const key of metrics[kind]){
- const panel=add($('#charts'),'article'), max=Math.max(...rows.map(r=>r.metrics[key]));
- add(panel,'b',copy[key][0]);add(panel,'p',copy[key][1]);
- for(const r of rows){
- const line=add(panel,'div'),v=r.metrics[key];line.className='row';
- add(line,'span',r.variant);add(add(line,'div'),'i').style.width=(max?v/max*100:0)+'%';
- add(line,'strong',String(v));
+ const gold=['#87541f','#ffedaf','#bd803b','#fff6c2','#a35a18','#f6cd78','#8b541b']
+ band(239,gold);disc(0,0,232,'#704315');band(228,gold.slice().reverse())
+ for(let i=0;i<22;i++){
+  if(i===5&&variant==='stone')continue
+  g.save();g.rotate(i*tau/22);g.translate(0,-202);disc(0,0,25,'#815625')
+  facets(23,['#acd2de','#fff','#657785','#eeffff','#a7a79d','#fafaff','#d2dbe4']);g.restore()
  }
- }
+ band(179,gold);disc(0,0,168,'#312514')
+ facets(165,variant==='colour'?['#dc617c','#982640','#631122','#ffbac4','#b52048','#eb5366','#6e132d']:['#129880','#005849','#013b34','#91ecd5','#037c65','#42c3a7','#002e2e'])
+ for(let i=0;i<4;i++){g.rotate(tau/4);disc(115,115,10,'#e0af56');disc(112,112,5,'#fff5c5')}
+ if(variant){g.resetTransform();g.globalCompositeOperation='destination-over';g.fillStyle='#e6daca';g.fillRect(0,0,c.width,c.height)}
+ return c
 }
-$('#cases').onchange=draw;
-$('#open').onclick=()=>$('#file').click();
-$('#reset').onclick=()=>{data=demo;$('#error').textContent='';select('image')};
-$('#file').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
+const inputs=[...document.querySelectorAll('input[type=file]')],tabs=[...document.querySelectorAll('.tabs button')]
+let current,revision=0
+function invalidate(){
+ revision++;current=null;$('result').hidden=true;$('err').textContent=''
+ $('run').disabled=false;$('run').textContent='Run comparison'
+}
+function show(i){
+ const {images}=current
+ tabs.forEach((t,j)=>t.setAttribute('aria-pressed',String(i===j)))
+ for(const el of document.querySelectorAll('.frame :not(#base)'))el.hidden=i!==0
+ for(const [c,src] of [[$('base'),images[[0,2,3][i]]],[$('topper'),images[1]]]){
+  c.width=src.width;c.height=src.height;context(c).drawImage(src,0,0)
+ }
+ $('hint').textContent=['Drag the handle or use the arrow keys to compare.','Orange shows changes, pink marks lost opacity. White outlines the largest cluster.','White pixels are included in the check. Verify the product outline.'][i]
+}
+tabs.forEach((t,i)=>t.onclick=()=>show(i))
+$('slide').oninput=()=>{
+ const v=$('slide').value+'%'
+ $('divider').style.left=v;$('topper').style.clipPath='inset(0 0 0 '+v+')'
+}
+function analyse(a,b,mask,synthetic){
+ const {width:w,height:h}=a
+ if([b,mask].some(c=>c&&(c.width!==w||c.height!==h)))throw Error('Original, edit and mask must have the same dimensions.')
+ const {heat,m,metrics:r}=inspect(pixels(a),pixels(b),w,h,mask&&pixels(mask),!synthetic&&$('mode').value==='full')
+ const map=canvas(w,h),region=canvas(w,h),g=context(map)
+ g.putImageData(new ImageData(heat,w,h),0,0)
+ if(r.largest_change_xyxy){
+  const [x,y,u,v]=r.largest_change_xyxy
+  g.strokeStyle='#fff';g.lineWidth=Math.max(1,w/450);g.strokeRect(x-2,y-2,u-x+4,v-y+4)
+ }
+ const bw=new ImageData(w,h)
+ for(let i=0;i<m.length;i++){const j=i*4;bw.data[j]=bw.data[j+1]=bw.data[j+2]=255*m[i];bw.data[j+3]=255}
+ context(region).putImageData(bw,0,0)
+ const label=synthetic?'Synthetic demo · '+$('sample').selectedOptions[0].textContent:'Local comparison'
+ current={images:[a,b,map,region],data:{schema:'fidelity-web/1',label,width:w,height:h,...r}}
+ $('badge').className=$('badge').textContent=r.verdict
+ $('method').textContent=r.method
+ $('title').textContent={FAIL:'Hold for inspection',REVIEW:'Check the highlighted area',PASS:'Within the thresholds'}[r.verdict]
+ $('advice').textContent=synthetic?{stone:'One accent stone was removed at the right edge. Inspect the change map to see its location.',clean:'Only the background changed. The original cutout defines the area checked.',colour:'The centre stone shifted from green to red. Check its colour against the catalogue.'}[$('sample').value]:'Check the product mask and alignment first. Confirm any suspected change against the original before publishing.'
+ $('area').textContent=r.changed_pct.toFixed(2)+'%';$('delta').textContent=r.mean_delta_e.toFixed(2);$('ssim').textContent=r.masked_ssim.toFixed(4)
+ $('result').hidden=false;$('slide').value=50;$('slide').oninput();show(r.method==='Border estimate'?2:0)
+}
+function demo(){
+ invalidate();$('uploads').hidden=true;$('sample').hidden=false;$('source').textContent='Synthetic jewellery demo'
+ analyse(gem(),gem($('sample').value),null,true)
+}
+$('sample').onchange=demo
+$('demo').onclick=()=>{demo();$('studio').scrollIntoView()}
+$('start').onclick=()=>{
+ invalidate();$('sample').hidden=true;$('uploads').hidden=false;$('source').textContent='Private comparison'
+ $('studio').scrollIntoView()
+}
+$('clear').onclick=()=>{inputs.forEach(el=>el.value='');invalidate()}
+$('mode').onchange=invalidate
+inputs.forEach(input=>{
+ const el=input.parentElement
+ input.onchange=invalidate
+ el.ondragover=e=>{e.preventDefault();el.classList.add('over')}
+ el.ondragleave=()=>el.classList.remove('over')
+ el.ondrop=e=>{
+  e.preventDefault();el.classList.remove('over');invalidate()
+  if(e.dataTransfer.files.length!==1){input.value='';$('err').textContent='Drop one image per field.';return}
+  input.files=e.dataTransfer.files
+ }
+})
+async function read(file){
+ if(!file)return null
+ if(!['image/png','image/jpeg'].includes(file.type)||file.size>12000000)throw Error('Choose PNG or JPEG up to 12 MB.')
+ const img=await createImageBitmap(file)
  try{
- if(file.size>5000000)throw Error();
- const obj=JSON.parse(await file.text());
- const seen=new Set();
- if(obj.schema!=='gmb/1'||!Array.isArray(obj.rows)||!obj.rows.length||obj.rows.length>10000)throw Error();
- for(const r of obj.rows){
- const key=JSON.stringify([r.id,r.variant,r.kind]);
- if(seen.has(key)||![r.id,r.variant,r.kind].every(s=>typeof s==='string'&&s.trim())||!Object.hasOwn(metrics,r.kind)||!metrics[r.kind].every(m=>Number.isFinite(r.metrics[m])&&r.metrics[m]>=0))throw Error();
- seen.add(key)
- }
- data=obj;select(obj.rows[0].kind);$('#error').textContent=''
- }catch{$('#error').textContent='Choose a valid gmb/1 report up to 5 MB and 10,000 rows.'}
- e.target.value=''
-};
-select('image')
+  if(img.width*img.height>2000000)throw Error('Reduce to 2 megapixels or less before comparing.')
+  const c=canvas(img.width,img.height);context(c).drawImage(img,0,0);return c
+ }finally{img.close()}
+}
+$('run').onclick=async()=>{
+ invalidate();const id=revision
+ try{
+  if(!inputs[0].files.length||!inputs[1].files.length)throw Error('Select both an original and an edit.')
+  $('run').disabled=true;$('run').textContent='Checking…'
+  const images=await Promise.all(inputs.map(el=>read(el.files[0])))
+  if(id===revision)analyse(...images,false)
+ }catch(e){if(id===revision)$('err').textContent=e.message}
+ finally{if(id===revision){$('run').disabled=false;$('run').textContent='Run comparison'}}
+}
+function download(body,ext,mime){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:mime}));a.download='Fidelity-Audit.'+ext
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('json').onclick=()=>download(JSON.stringify(current.data,null,2),'json','application/json')
+$('report').onclick=()=>{
+ const {images,data:d}=current
+ const figures=images.map((c,i)=>'<figure><img src="'+c.toDataURL()+'"><figcaption>'+['Original','Edit','Change map','Product mask'][i]+'</figcaption></figure>').join('')
+ download('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fidelity audit</title><style>body{max-width:850px;margin:auto;padding:4%;font:16px/1.55 system-ui;color:#123b31}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{background:#edf1ed;width:100%}dd{margin:0;font-weight:bold}dl{display:flex;gap:20px;flex-wrap:wrap}</style><strong>GenMediaBench Fidelity · 0.3</strong><h1>'+d.verdict+' · '+d.label+'</h1><p>'+new Date().toISOString()+' · '+d.width+' × '+d.height+' · '+d.method+'</p><section>'+figures+'</section>'+document.querySelector('dl').outerHTML+'<p>'+$('advice').textContent+'</p><p>Orange marks changed pixels and pink marks lost opacity. White outlines the largest change. The mask includes white pixels.</p>'+document.querySelector('details p').outerHTML+'</html>','html','text/html')
+}
+demo()
 </script></html>

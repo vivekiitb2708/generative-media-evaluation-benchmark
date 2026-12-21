@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GenMediaBench · Signal explorer</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6fa;color:#151934;font:16px system-ui;margin:0}main{max-width:1100px;margin:auto;padding:0 5%}nav,header,.line,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}nav,footer{padding:22px 0;border-bottom:1px solid #dddfe9}b{letter-spacing:-.6px;font-size:19px}b i{color:#5341ee;font-style:normal}a{color:inherit}header{padding:54px 0}small,footer{font:12px monospace;letter-spacing:.08em;color:#5447d8}h1{font-size:clamp(40px,6vw,70px);letter-spacing:-.065em;line-height:1.04;margin:14px 0}p{color:#585f77;line-height:1.6;margin:8px 0}svg{width:36%;overflow:visible}section{border:1px solid #dedfea;border-radius:20px;padding:30px;background:white;box-shadow:0 12px 32px #27275808}button,select{font:inherit;font-size:14px;font-weight:550;background:white;color:inherit;border:1px solid #dcdeea;padding:11px 16px;border-radius:9px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#5542ed}button[aria-pressed=true],#open{background:#4736df;color:white;border-color:#4736df}.line{flex-wrap:wrap}h2{letter-spacing:-1px;margin:0}article{padding:24px 0 8px;border-top:1px solid #e4e6ee;margin-top:24px}.row{margin:15px 0;font:14px monospace}.row span{width:23%;overflow-wrap:anywhere}.row div{flex:1;background:#f0effa;border-radius:4px;height:14px}.row i{display:block;background:linear-gradient(90deg,#4736df,#9686ff);height:100%;border-radius:4px}.row strong{min-width:90px;text-align:right}article p,section>p{font-size:14px}footer{letter-spacing:0;color:#505674;flex-wrap:wrap}#error{color:#a32135}#status{margin:20px 0 0} @media(max-width:650px){svg{display:none}header{padding:30px 0}section{padding:16px}button{padding:10px}nav a{font-size:13px}.row{gap:8px}.row span{width:30%}}
+</style>
+<main>
+<nav><b><i>◩</i> GenMediaBench</b><a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark">GitHub ↗</a></nav>
+<header><div><small>01 / SIGNAL EXPLORER</small><h1>Measure the<br>difference.</h1><p>Compare images, video and audio against a reference.<br>Inspect each signal separately.</p></div><svg aria-hidden="true" viewBox="0 0 320 180"></svg></header>
+<div class="line"><div id="tabs"></div><div><button id="reset">Demo</button> <button id="open">Open JSON ↑</button><input hidden type="file" accept=".json" id="file"></div></div>
+<p id="error" role="alert"></p>
+<section><div class="line"><h2 id="heading"></h2><select aria-label="Case" id="cases"></select></div>
+<p id="status"></p><div id="charts"></div><p>Each scale runs from zero to the largest value shown. Lower error means closer agreement with the reference. Rail fraction measures full-scale samples.</p></section>
+<footer><span>v0.2.0 · Signal reports</span><a href="index.html">Product audit ↗</a><a href="example.json" download>Download demo JSON ↓</a><a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark#metrics">Metric guide ↗</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), demo={
+  "schema": "gmb/1",
+  "rows": [
+    {
+      "id": "Checker noise",
+      "variant": "Reference",
+      "kind": "image",
+      "metrics": {
+        "pixel_mae": 0.0,
+        "edge_error": 0.0
+      }
+    },
+    {
+      "id": "Exposure flicker",
+      "variant": "Reference",
+      "kind": "video",
+      "metrics": {
+        "pixel_mae": 0.0,
+        "temporal_error": 0.0
+      }
+    },
+    {
+      "id": "Tone gain",
+      "variant": "Reference",
+      "kind": "audio",
+      "metrics": {
+        "sample_rmse": 0.0,
+        "rail_fraction": 0.0
+      }
+    },
+    {
+      "id": "Checker noise",
+      "variant": "Mild",
+      "kind": "image",
+      "metrics": {
+        "pixel_mae": 0.03137255,
+        "edge_error": 0.0627451
+      }
+    },
+    {
+      "id": "Exposure flicker",
+      "variant": "Mild",
+      "kind": "video",
+      "metrics": {
+        "pixel_mae": 0.03137255,
+        "temporal_error": 0.0627451
+      }
+    },
+    {
+      "id": "Tone gain",
+      "variant": "Mild",
+      "kind": "audio",
+      "metrics": {
+        "sample_rmse": 0.17263481,
+        "rail_fraction": 0.0
+      }
+    },
+    {
+      "id": "Checker noise",
+      "variant": "Severe",
+      "kind": "image",
+      "metrics": {
+        "pixel_mae": 0.1254902,
+        "edge_error": 0.25098039
+      }
+    },
+    {
+      "id": "Exposure flicker",
+      "variant": "Severe",
+      "kind": "video",
+      "metrics": {
+        "pixel_mae": 0.1254902,
+        "temporal_error": 0.25098039
+      }
+    },
+    {
+      "id": "Tone gain",
+      "variant": "Severe",
+      "kind": "audio",
+      "metrics": {
+        "sample_rmse": 0.49405438,
+        "rail_fraction": 0.53
+      }
+    }
+  ]
+};
+const metrics={image:['pixel_mae','edge_error'],video:['pixel_mae','temporal_error'],audio:['sample_rmse','rail_fraction']};
+const copy={pixel_mae:['Pixel MAE','Mean absolute RGB difference on a 0–1 scale.'],edge_error:['Edge error','Difference in horizontal and vertical intensity changes.'],temporal_error:['Temporal error','Difference in frame-to-frame changes. Timing shifts also increase this value.'],sample_rmse:['Sample RMSE','Root mean squared difference between aligned audio samples.'],rail_fraction:['Rail fraction','Share of samples at either PCM limit. A warning sign for clipping.']};
+for(let j=0;j<36;j++){
+ let d='';
+ for(let x=0;x<=320;x+=2){
+ let y=52+j*2.1+Math.sin(x/38+j*.077)*50*Math.sin(Math.PI*x/320)+Math.sin(x/20+j*.15)*16;
+ d+=(x?'L':'M')+x+' '+y;
+ }
+ $('svg').insertAdjacentHTML('beforeend','<path fill="none" stroke="hsl('+(247-j*1.8)+' 78% 56%)" stroke-width="1.1" d="'+d+'"/>')
+}
+let data=demo, kind;
+function add(parent,tag,value=''){
+ const el=document.createElement(tag);el.textContent=value;parent.append(el);return el
+}
+function select(k){
+ kind=k; $('#tabs').replaceChildren();$('#cases').replaceChildren();
+ for(const key of Object.keys(metrics)){
+ const rows=data.rows.filter(r=>r.kind===key);
+ if(!rows.length)continue;
+ const btn=add($('#tabs'),'button',key[0].toUpperCase()+key.slice(1));
+ btn.setAttribute('aria-pressed',key===kind);btn.onclick=()=>select(key);
+ if(key===kind)for(const id of new Set(rows.map(r=>r.id)))$('#cases').add(new Option(id,id));
+ }
+ draw()
+}
+function draw(){
+ const rows=data.rows.filter(r=>r.kind===kind&&r.id===$('#cases').value);
+ $('#heading').textContent=kind[0].toUpperCase()+kind.slice(1)+' diagnostics';
+ $('#status').textContent=(data===demo?'Synthetic controls · No model runs':'Local report')+' · '+rows.length+' variant(s)';
+ $('#charts').replaceChildren();
+ for(const key of metrics[kind]){
+ const panel=add($('#charts'),'article'), max=Math.max(...rows.map(r=>r.metrics[key]));
+ add(panel,'b',copy[key][0]);add(panel,'p',copy[key][1]);
+ for(const r of rows){
+ const line=add(panel,'div'),v=r.metrics[key];line.className='row';
+ add(line,'span',r.variant);add(add(line,'div'),'i').style.width=(max?v/max*100:0)+'%';
+ add(line,'strong',String(v));
+ }
+ }
+}
+$('#cases').onchange=draw;
+$('#open').onclick=()=>$('#file').click();
+$('#reset').onclick=()=>{data=demo;$('#error').textContent='';select('image')};
+$('#file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+ if(file.size>5000000)throw Error();
+ const obj=JSON.parse(await file.text());
+ const seen=new Set();
+ if(obj.schema!=='gmb/1'||!Array.isArray(obj.rows)||!obj.rows.length||obj.rows.length>10000)throw Error();
+ for(const r of obj.rows){
+ const key=JSON.stringify([r.id,r.variant,r.kind]);
+ if(seen.has(key)||![r.id,r.variant,r.kind].every(s=>typeof s==='string'&&s.trim())||!Object.hasOwn(metrics,r.kind)||!metrics[r.kind].every(m=>Number.isFinite(r.metrics[m])&&r.metrics[m]>=0))throw Error();
+ seen.add(key)
+ }
+ data=obj;select(obj.rows[0].kind);$('#error').textContent=''
+ }catch{$('#error').textContent='Choose a valid gmb/1 report up to 5 MB and 10,000 rows.'}
+ e.target.value=''
+};
+select('image')
+</script></html>

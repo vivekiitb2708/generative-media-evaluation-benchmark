@@ -17,7 +17,7 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_snapshot(self):
         self.assertEqual(self.report, json.loads(Path("example.json").read_text()))
-        self.assertIn(Path("example.json").read_text().strip(), Path("index.html").read_text())
+        self.assertIn(Path("example.json").read_text().strip(), Path("signals.html").read_text())
 
     def test_identity(self):
         for row in self.report["rows"][:3]:

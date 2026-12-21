@@ -2,7 +2,13 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## New in 0.2 · Product fidelity audits
+## New in 0.3 · Browser review
+
+Open **index.html** locally from a downloaded copy of this repository. Try three synthetic jewellery edits or choose **Check my images**. Drop an aligned pair of PNGs or JPEGs, verify the product mask, inspect the change map and export an HTML or JSON audit. No uploads or API keys. The pilot enquiry opens an email draft without attaching images.
+
+Auto mode uses original alpha or estimates the backdrop using the median border colour. It removes edge-connected pixels within 30 RGB units of that colour and rejects borders with less than 75% agreement. Supply a mask for complex backgrounds. Browser canvas decoding and edge antialiasing can slightly change readings. The synthetic web examples use different artwork from the CLI fixtures.
+
+## CLI · Product fidelity audits
 
 Did a background edit change the jewellery itself? Run `python -m pip install .` followed by `gmb-fidelity --demo -o runs/sample`. Open `runs/sample/audit.html` to compare originals, edits and change maps. The demo includes three synthetic controls. The thresholds need validation on real photos.
 
@@ -12,11 +18,11 @@ Did a background edit change the jewellery itself? Run `python -m pip install .`
 
 **How much did a generated or processed output change from a known target?** Compare aligned images, short video clips and PCM audio. Inspect individual errors in an offline dashboard or consume JSON in a regression test.
 
-[Signal explorer source](index.html) · [Example report](example.json) · [Metrics](#metrics) · [Limitations](#limitations)
+[Signal explorer source](signals.html) · [Example report](example.json) · [Metrics](#metrics) · [Limitations](#limitations)
 
 ## Try it in two minutes
 
-Download the repository and open **index.html** in your browser. Switch between Image, Video and Audio to explore nine synthetic comparisons. Use **Open JSON** to inspect a local report. Files stay in your browser.
+Download the repository and open **signals.html** in your browser. Switch between Image, Video and Audio to explore nine synthetic comparisons. Use **Open JSON** to inspect a local report. Files stay in your browser.
 
 For the CLI, use Python 3.10+ with FFmpeg and ffprobe on PATH. Run from the repository root.
 
@@ -71,4 +77,4 @@ A lower difference indicates closer alignment. A rail hit can occur without clip
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.2.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.3.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
