@@ -2,7 +2,18 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## New in 0.3 · Browser review
+## Fidelity 0.4 · Catalogue review
+
+Download the repository, extract it, then open **index.html** with **catalogue.js** beside it. Choose **Batch audit → Sample batch**. Compare originals, edits, change maps and masks. Record decisions and short notes, then export a PDF or machine-readable JSON. No account or server is required.
+
+- **Batch** — choose up to 100 PNG or JPEG pairs in separate groups. Use case-sensitive matching names before the extension. Optional masks match the same way. Duplicate or unmatched names stop the run. Invalid image pairs appear as unscored errors. Limit each file to 12 MB and 2 megapixels. Use smaller batches on memory-constrained devices.
+- **Guided masks** — choose **Check my images**, add the original, then **Train a mask**. Mark different foreground and background colours and preview. The local nearest-neighbour classifier uses quantized RGB and can confuse shared colours. Save the mask with the original stem for batch use. No pretrained network is used.
+- **Reports** — export before changing inputs, restarting or closing the tab. PDF pages contain previews and rasterized text. JSON preserves metrics and review notes without embedding photos. Neither format is anonymized.
+- **Validation** — before viewing flags, have an independent reviewer record a JSON object mapping each SKU stem to "ok" or "defect". Run `python validate_batch.py batch.json labels.json` with the saved batch and those labels. REVIEW and FAIL both count as flags. Errors reduce coverage and are excluded from recall and false alarm rates. Undefined rates are null. The bundled demo-labels.json is only for the synthetic web sample. No commercial accuracy is established.
+
+Run `python -m unittest -v` and `node test_catalogue.cjs` for the regression suites. Use Node 20+ and FFmpeg for full coverage.
+
+## Single-image review
 
 Open **index.html** locally from a downloaded copy of this repository. Try three synthetic jewellery edits or choose **Check my images**. Drop an aligned pair of PNGs or JPEGs, verify the product mask, inspect the change map and export an HTML or JSON audit. No uploads or API keys. The pilot enquiry opens an email draft without attaching images.
 
@@ -77,4 +88,4 @@ A lower difference indicates closer alignment. A rail hit can occur without clip
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.3.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.4.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.

@@ -12,29 +12,55 @@ canvas{height:100%;width:100%;object-fit:contain;position:absolute;inset:0}#topp
 aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6px 12px;border-radius:24px;font:bold 13px system-ui;color:#794606}#badge.PASS{background:#daf7e9;color:#06503d}#badge.FAIL{background:#fce2df;color:#892f25}aside h2{margin:16px 0;font-size:32px}dl{margin:20px 0}dl div{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #e1e6df;font-size:14px}dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
 #hint,aside p,details{font-size:14px;color:#516562}summary{cursor:pointer}details{margin:18px 0}.drop{display:block;text-align:center;padding:18px 8px;border:1px dashed #7b9e94;overflow-wrap:anywhere;min-width:0}.drop input{display:block;font:12px system-ui;width:100%;margin-top:9px}.drops{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin:16px 0}#err{color:#a03522}#err:empty{display:none}#pilot{background:#103e35;color:white;padding:5%;border-radius:18px;margin:36px 0}#pilot p,#pilot small{color:#d1e5df}#pilot p{max-width:620px}#pilot .cta{background:#d4f5c3;color:#123b31}footer{margin-bottom:30px}select{max-width:100%}[hidden]{display:none!important}
 @media(max-width:780px){header,.grid,.drops{grid-template-columns:1fr;gap:10px}header{margin-top:28px}main{padding:12px}aside{padding:8px}nav{gap:7px}nav a{font-size:12px}nav strong{font-size:18px}.frame{aspect-ratio:1.15}.tabs button{padding:7px}h2{font-size:31px}}
+#batch,#trainer{margin:24px 0;padding:24px;background:white;border:1px solid #dbe0db;border-radius:18px}
+#batch .line,#trainer .line{margin:12px 0}
+#batch input[type=text],#list input{border:1px solid #cbd6d1;border-radius:7px;padding:10px;max-width:100%;font:14px system-ui}
+#list{max-height:560px;overflow:auto}
+#list article{border-top:1px solid #dde6df;padding:14px 0;overflow-wrap:anywhere}
+#list img{width:24%;background:#e8ecea;border-radius:6px}
+#list input{flex:1;min-width:120px}
+#trainCanvas{position:static;display:block;width:auto;height:auto;max-width:100%;max-height:420px;margin:auto;cursor:crosshair;touch-action:none}
+#trainer button[aria-pressed=true]{background:#164d42;color:white}
+#batchStatus,#learnStatus{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:580px){#batch,#trainer{padding:14px}.line>*{min-width:0}#list img{width:49%}}
 </style>
 <nav><strong>Fidelity</strong><div class="line"><a href="signals.html">Signal explorer</a><a href="#pilot">Pilot pricing</a><a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark">GitHub ↗</a></div></nav>
 <header><div><small>GenMediaBench / Product photography</small><h1>Did the edit change<br><em>the product?</em></h1></div>
-<div><p>Compare catalogue photos before and after a background edit. Spot colour shifts and missing details before publishing.</p><button class="primary" id="start">Check my images ↑</button> <button id="demo">Try a sample</button></div></header>
+<div><p>Compare catalogue photos before and after a background edit. Spot colour shifts and missing details before publishing.</p><button class="primary" id="start">Check my images ↑</button> <button id="demo">Try a sample</button> <button id="goBatch">Batch audit</button></div></header>
 <main id="studio">
 <div class="line"><small id="source">Synthetic jewellery demo</small><select aria-label="Example" id="sample"><option value="stone">Missing accent stone</option><option value="colour">Changed gemstone colour</option><option value="clean">Background only</option></select></div>
 <div id="uploads" hidden><p>Use aligned, same-size PNG or JPEG images up to 2 megapixels and 12 MB each. Photos stay in this tab.</p>
 <div class="drops"><label class="drop">1 · Drop original<input type="file" accept="image/png,image/jpeg"></label><label class="drop">2 · Drop edit<input type="file" accept="image/png,image/jpeg"></label><label class="drop">Optional · White product mask<input type="file" accept="image/png,image/jpeg"></label></div>
 <div class="line"><select id="mode" aria-label="Foreground selection"><option value="auto">Auto · transparency or plain backdrop</option><option value="full">Compare entire image</option></select><button id="clear">Clear files</button><button class="primary" id="run">Run comparison</button></div>
-<p>For textured backgrounds, supply a black-and-white mask with the product in white. A supplied mask overrides auto selection.</p></div>
+<p><button id="learn">Train a mask from the original</button></p><p>For textured backgrounds, supply a black-and-white mask with the product in white. A supplied mask overrides auto selection.</p></div>
+<section id="trainer" hidden><small>Guided segmentation</small><h2>Teach the mask</h2>
+<p>Mark a few product colours in green, then background colours in pink. Use short strokes across varied areas. This local classifier learns from this photo only. Preview the white area before applying.</p>
+<div class="line"><button id="fg" aria-pressed="true">Product</button><button id="bg" aria-pressed="false">Background</button><button id="undo">Undo stroke</button><button id="preview">Preview mask</button></div>
+<canvas id="trainCanvas" aria-label="Mark product and background colours"></canvas>
+<p id="learnStatus" role="status"></p><div class="line"><button id="apply" disabled class="primary">Apply mask</button><button id="saveMask" disabled>Save PNG</button><button id="closeTrain">Cancel</button></div></section>
 <p id="err" role="alert"></p>
 <div class="grid" id="result"><div>
 <div class="frame"><canvas id="base"></canvas><canvas id="topper"></canvas><span>Original</span><span>Edit</span><div id="divider"></div><input type="range" id="slide" aria-label="Reveal original" value="50"></div>
 <div class="tabs"><button aria-pressed="true">Compare</button><button>Change map</button><button>Product mask</button></div><p id="hint"></p></div>
 <aside aria-live="polite"><div class="line"><b id="badge"></b><small id="method"></small></div><h2 id="title"></h2><p id="advice"></p>
 <dl><div><dt>Product area changed</dt><dd id="area"></dd></div><div><dt>Mean colour difference · ΔE76</dt><dd id="delta"></dd></div><div><dt>Structural similarity · SSIM</dt><dd id="ssim"></dd></div></dl>
-<button class="primary" id="report">Download audit ↓</button> <button id="json">JSON ↓</button>
+<button class="primary" id="report">Download audit ↓</button> <button id="singlePDF">PDF ↓</button> <button id="json">JSON ↓</button>
 <p>HTML audits include image previews. Check the mask and review flagged details manually.</p></aside></div>
 <details><summary>How are decisions made?</summary><p>Pixels count as changed at ΔE76 ≥ 10 or when opacity falls below 50%. A change of 15% or more, or masked SSIM below 0.75, triggers Fail. Review starts at 0.5%, SSIM below 0.97, lost opacity or a cluster of at least 16 pixels. Other pairs pass. These provisional thresholds can miss subtle edits. Lighting and misalignment can cause false alarms.</p><p>Automatic selection uses original transparency or removes similar colours connected to the border. It can miss fine edges and enclosed holes. Confirm the mask before relying on results. This tool does not count stones or verify authenticity.</p></details>
 </main>
+<section id="batch">
+<small>Catalogue review / Up to 100 pairs</small>
+<h2>Review a batch</h2>
+<p>Select separate groups of originals and edits. Match by filename before the extension, such as A01.png and A01.jpg. Optional masks use the same names. Each pair must be aligned and within the single-image limits.</p>
+<div class="drops"><label class="drop">Originals<input multiple type="file" accept="image/jpeg,image/png" id="masters"></label><label class="drop">Edits<input multiple type="file" accept="image/jpeg,image/png" id="edits"></label><label class="drop">Masks · optional<input multiple type="file" accept="image/jpeg,image/png" id="masks"></label></div>
+<div class="line"><label>Report title <input type="text" id="client" maxlength="48" placeholder="Catalogue or client"></label><div><button id="tryBatch">Sample batch</button> <button class="primary" id="batchRun">Run batch</button> <button id="resetBatch">Clear</button></div></div>
+<p id="batchStatus" role="status">Files stay in this tab. Export before clearing or closing.</p>
+<div id="exports" hidden><div class="line"><strong id="counts"></strong><div><button id="batchPDF" class="primary">Download PDF ↓</button> <button id="batchJSON">Batch JSON ↓</button></div></div>
+<p>From left to right, inspect the original, edit, change map and mask. Review decisions are separate from automated flags. Reports include all rows, even errors.</p><div id="list"></div></div>
+</section>
 <section id="pilot"><small>Human review pilot</small><h2>US$99 for up to 100 pairs</h2><p>Get a manually checked list of suspected changes, their locations and recommended corrections. Start with five sample pairs to confirm fit. Retouching and reshoots are excluded.</p>
 <a class="cta" href="mailto:vivekiitb2708@gmail.com?subject=Fidelity%20pilot%20enquiry&amp;body=Product%20category%3A%20%0APair%20count%3A%20%0ARequested%20turnaround%3A%20">Enquire by email ↗</a><p>vivekiitb2708@gmail.com · Agree on timing and secure file transfer before sending images.</p></section>
-<footer>GenMediaBench Fidelity · v0.3.0<a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/blob/main/FIDELITY.md">Read the methodology ↗</a></footer>
+<footer>GenMediaBench Fidelity · v0.4.0<a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/blob/main/FIDELITY.md">Read the methodology ↗</a></footer>
 <script id="engine">
 function neighbours(i,w,h,diagonal,fn){
  const x=i%w,y=Math.floor(i/w)
@@ -188,9 +214,10 @@ function gem(variant){
  if(variant){g.resetTransform();g.globalCompositeOperation='destination-over';g.fillStyle='#e6daca';g.fillRect(0,0,c.width,c.height)}
  return c
 }
-const inputs=[...document.querySelectorAll('input[type=file]')],tabs=[...document.querySelectorAll('.tabs button')]
+const inputs=[...document.querySelectorAll('#uploads input[type=file]')],tabs=[...document.querySelectorAll('.tabs button')]
 let current,revision=0
 function invalidate(){
+ $('trainer').hidden=true
  revision++;current=null;$('result').hidden=true;$('err').textContent=''
  $('run').disabled=false;$('run').textContent='Run comparison'
 }
@@ -208,10 +235,10 @@ $('slide').oninput=()=>{
  const v=$('slide').value+'%'
  $('divider').style.left=v;$('topper').style.clipPath='inset(0 0 0 '+v+')'
 }
-function analyse(a,b,mask,synthetic){
+function analyse(a,b,mask,synthetic,batch=false){
  const {width:w,height:h}=a
  if([b,mask].some(c=>c&&(c.width!==w||c.height!==h)))throw Error('Original, edit and mask must have the same dimensions.')
- const {heat,m,metrics:r}=inspect(pixels(a),pixels(b),w,h,mask&&pixels(mask),!synthetic&&$('mode').value==='full')
+ const {heat,m,metrics:r}=inspect(pixels(a),pixels(b),w,h,mask&&pixels(mask),!batch&&!synthetic&&$('mode').value==='full')
  const map=canvas(w,h),region=canvas(w,h),g=context(map)
  g.putImageData(new ImageData(heat,w,h),0,0)
  if(r.largest_change_xyxy){
@@ -221,6 +248,7 @@ function analyse(a,b,mask,synthetic){
  const bw=new ImageData(w,h)
  for(let i=0;i<m.length;i++){const j=i*4;bw.data[j]=bw.data[j+1]=bw.data[j+2]=255*m[i];bw.data[j+3]=255}
  context(region).putImageData(bw,0,0)
+ if(batch)return {images:[a,b,map,region],data:{width:w,height:h,...r}}
  const label=synthetic?'Synthetic demo · '+$('sample').selectedOptions[0].textContent:'Local comparison'
  current={images:[a,b,map,region],data:{schema:'fidelity-web/1',label,width:w,height:h,...r}}
  $('badge').className=$('badge').textContent=r.verdict
@@ -280,7 +308,8 @@ $('json').onclick=()=>download(JSON.stringify(current.data,null,2),'json','appli
 $('report').onclick=()=>{
  const {images,data:d}=current
  const figures=images.map((c,i)=>'<figure><img src="'+c.toDataURL()+'"><figcaption>'+['Original','Edit','Change map','Product mask'][i]+'</figcaption></figure>').join('')
- download('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fidelity audit</title><style>body{max-width:850px;margin:auto;padding:4%;font:16px/1.55 system-ui;color:#123b31}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{background:#edf1ed;width:100%}dd{margin:0;font-weight:bold}dl{display:flex;gap:20px;flex-wrap:wrap}</style><strong>GenMediaBench Fidelity · 0.3</strong><h1>'+d.verdict+' · '+d.label+'</h1><p>'+new Date().toISOString()+' · '+d.width+' × '+d.height+' · '+d.method+'</p><section>'+figures+'</section>'+document.querySelector('dl').outerHTML+'<p>'+$('advice').textContent+'</p><p>Orange marks changed pixels and pink marks lost opacity. White outlines the largest change. The mask includes white pixels.</p>'+document.querySelector('details p').outerHTML+'</html>','html','text/html')
+ download('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fidelity audit</title><style>body{max-width:850px;margin:auto;padding:4%;font:16px/1.55 system-ui;color:#123b31}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{background:#edf1ed;width:100%}dd{margin:0;font-weight:bold}dl{display:flex;gap:20px;flex-wrap:wrap}</style><strong>GenMediaBench Fidelity · 0.4</strong><h1>'+d.verdict+' · '+d.label+'</h1><p>'+new Date().toISOString()+' · '+d.width+' × '+d.height+' · '+d.method+'</p><section>'+figures+'</section>'+document.querySelector('dl').outerHTML+'<p>'+$('advice').textContent+'</p><p>Orange marks changed pixels and pink marks lost opacity. White outlines the largest change. The mask includes white pixels.</p>'+document.querySelector('details p').outerHTML+'</html>','html','text/html')
 }
 demo()
-</script></html>
+</script>
+<script src="catalogue.js"></script></html>
