@@ -25,11 +25,14 @@ def assemble(destination):
             "ORT-LICENSE.txt": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.20.1/LICENSE",
             "ORT-NOTICES.txt": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.20.1/ThirdPartyNotices.txt",
             "U2NET-LICENSE.txt": "https://raw.githubusercontent.com/xuebinqin/U-2-Net/master/LICENSE",
+            "coffee.png": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/coffee.png",
             "u2netp.onnx": URL,
         }.items():
             with urlopen(url, timeout=90) as response:
                 data = response.read()
-            if name.endswith(".onnx") and hashlib.md5(data, usedforsecurity=False).hexdigest() != "8e83ca70e441ab06c318d82300c84806":
+            if name == "coffee.png" and hashlib.sha256(data).hexdigest() != "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7":
+                raise ValueError("Unexpected photograph")
+            if name.endswith(".onnx") and hashlib.sha256(data).hexdigest() != "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8":
                 raise ValueError("Model differs from the published rembg fixture")
             (stage / name).write_bytes(data)
         manifest = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(stage.iterdir())}

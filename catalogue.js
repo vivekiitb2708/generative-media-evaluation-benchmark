@@ -163,7 +163,7 @@ function setupCatalogue(){
   for(let i=0;i<rows.length;i+=3){
    g.fillStyle='#ffffff';g.fillRect(0,0,1190,1684)
    g.fillStyle='#103e35';g.fillRect(0,0,1190,215)
-   line('GENMEDIABENCH    /    FIDELITY     0.4                                     '+date,60,55,21,'#bcead6')
+   line('GENMEDIABENCH    /    FIDELITY     0.6                                     '+date,60,55,21,'#bcead6')
    line(title,60,122,46,'white');line(summary(rows),60,178,24,'white')
    rows.slice(i,i+3).forEach((row,k)=>{
     const y=280+k*420
@@ -198,6 +198,7 @@ function setupCatalogue(){
   $('batchRun').disabled=$('tryBatch').disabled=false
  }
  groups.forEach(input=>input.onchange=reset)
+ $('batchAI').onchange=reset
  $('goBatch').onclick=()=>$('batch').scrollIntoView()
  $('resetBatch').onclick=()=>{reset();groups.forEach(i=>i.value='');$('client').value=''}
  function add(parent,tag,value=''){
@@ -232,6 +233,8 @@ function setupCatalogue(){
     const row={key:pair.key,review:'Unchecked',note:''}
     try{
      const images=sample?[gem(),gem(pair.key),null]:await Promise.all(pair.files.map(read))
+     if(id!==token)return
+     await productAI.prepare(images,!sample&&$('batchAI').checked)
      if(id!==token)return
      const result=analyse(...images,sample,true)
      Object.assign(row,result.data,{images:result.images.map(thumbnail)})

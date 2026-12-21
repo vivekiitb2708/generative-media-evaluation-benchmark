@@ -2,9 +2,11 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## Fidelity 0.5 · Pretrained foreground masks
+## Fidelity 0.6 · Browser AI
+ 
+Choose **Try AI on a cup photo** for a real-photo control. For the browser model, [build the assets and serve locally](SEGMENTATION.md#browser-inference-in-v06). The source checkout alone does not contain model weights.
 
-Prepare product masks locally with **gmb-mask**, inspect them, then load the PNGs into the browser batch reviewer. The optional Python model runs on CPU. The existing browser app stays at v0.4 and works offline without the model.
+Prepare product masks locally with **gmb-mask**, inspect them, then load the PNGs into the browser batch reviewer. The optional Python model runs on CPU. Browser users can now select AI in both single and batch mode. Use the guided mask and regular comparison offline.
 
 [Setup and photo check](SEGMENTATION.md) · [Automated tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 

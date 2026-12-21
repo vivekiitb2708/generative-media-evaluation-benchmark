@@ -35,3 +35,18 @@ JPEG readings may vary by encoder. These are four controlled variants of one rea
 ## Next validation batch
 
 Collect permitted before/after pairs from different products. Include unchanged images, acceptable background edits and confirmed defects. Label independently before looking at flags. Keep all variants of a product in one split. Record missed products and incorrectly selected background areas separately from colour and structure errors. Use validate_batch.py on exported batch JSON and labels. Report coverage alongside false alarms and missed defects.
+
+## Browser inference in v0.6
+
+With Node 22, npm and Python 3.12 installed, run the following from the repository root in a clean checkout.
+
+```bash
+python prepare_web_model.py
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8000/ and select **Try AI on a cup photo**. The source is a real CC0 photograph. The test applies a synthetic coloured patch. Inspect the mask and switch to the change map. The model estimates foreground only. The comparison rules make the decision.
+
+For your own photos use **Check my images → AI · U²-NetP**, or enable AI in the batch controls. Explicit masks take priority, followed by alpha cutouts. Only opaque originals without masks go to the model. Failures are reported rather than silently changing the comparison region. The first inference fetches approximately 16 MB of same-origin assets. No customer files are sent to the server. The session is reused within the tab. Reload to release it. Use a recent browser with WebAssembly SIMD support.
+
+The optional model bundle is excluded from Git. The asset builder stages ONNX Runtime Web 1.20.1, U²-NetP, the coffee sample, checksums and notices. Serve the entire web-assets directory alongside index.html, model.js and catalogue.js. Opening HTML through file:// supports the non-model tools only. Browser resizing differs from Pillow, so Python and browser boundaries and metrics may differ slightly. The browser integration test exercises an internal patch, a table patch, batch results, request methods and session reuse.

@@ -15,9 +15,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - run: python3 prepare_web_model.py
       - uses: actions/upload-artifact@v4
         with:
           name: web-assets
           path: web-assets/
           retention-days: 7
+      - run: python3 -m pip install numpy scipy Pillow
+      - run: python3 photo_check.py --manual --photo web-assets/coffee.png -o runs/coffee
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.51.1
+      - run: node browser_check.cjs
