@@ -1,0 +1,23 @@
+name: Browser inference
+on:
+  push:
+    branches: [main]
+    paths: [prepare_web_model.py, .github/workflows/web.yml, index.html, catalogue.js, model.js, browser_check.cjs]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 prepare_web_model.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-assets
+          path: web-assets/
+          retention-days: 7
