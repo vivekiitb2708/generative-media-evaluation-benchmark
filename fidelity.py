@@ -1,0 +1,211 @@
+"""Audit aligned product edits in sRGB. All processing is local."""
+import argparse
+import base64
+from html import escape
+import io
+import json
+from pathlib import Path
+import tempfile
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageOps
+from scipy.ndimage import find_objects, label, uniform_filter
+
+
+def lab(rgb):
+    """D65 sRGB [0,1] to CIELAB."""
+    linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
+    xyz = linear @ np.array([[.4124564, .3575761, .1804375],
+                             [.2126729, .7151522, .0721750],
+                             [.0193339, .1191920, .9503041]]).T
+    v = xyz / [.95047, 1, 1.08883]
+    x, y, z = np.where(v > (6/29)**3, np.cbrt(v), v * 841/108 + 4/29).transpose(2, 0, 1)
+    return np.stack([116*y - 16, 500*(x-y), 200*(y-z)], axis=-1)
+
+
+def similarity(a, b, mask):
+    """Mean foreground SSIM with mask-normalized 7x7 population moments."""
+    x, y = (im @ [.299, .587, .114] for im in (a, b))
+    weight = np.maximum(uniform_filter(mask.astype(float), 7), 1e-12)
+
+    def avg(v):
+        return uniform_filter(v * mask, 7) / weight
+
+    u, v = avg(x), avg(y)
+    contrast = (2*(avg(x*y)-u*v) + .03**2) / (
+        avg(x*x)-u*u + avg(y*y)-v*v + .03**2)
+    return float(np.clip(((2*u*v + .01**2)/(u*u+v*v + .01**2)*contrast)[mask].mean(), -1, 1))
+
+
+def load(path):
+    with Image.open(path) as im:
+        if im.width * im.height > 2_000_000 or getattr(im, 'n_frames', 1) != 1:
+            raise ValueError("Use a single still up to 2 MP")
+        return ImageOps.exif_transpose(im).convert("RGBA")
+
+
+def compare(reference, candidate, mask_path=None):
+    ref, edit = load(reference), load(candidate)
+    region = load(mask_path).convert("L") if mask_path else ref.getchannel("A")
+    if ref.size != edit.size or region.size != ref.size:
+        raise ValueError("Align images and mask to the same dimensions")
+    mask = np.asarray(region) >= 128
+    if not mask.any() or (mask.all() and not mask_path):
+        raise ValueError("Provide a white-on-black mask or transparent reference cutout")
+    if np.any(np.asarray(ref)[..., 3][mask] < 128):
+        raise ValueError("Mask covers transparent reference pixels")
+    a, b = [np.asarray(im.convert("RGB"), dtype=float)/255 for im in (ref, edit)]
+    missing = (np.asarray(edit)[..., 3] < 128) & mask
+    b[missing] = 0
+    delta = np.linalg.norm(lab(a) - lab(b), axis=2)
+    changed = ((delta >= 10) & mask) | missing
+    area = int(mask.sum())
+    fraction = changed.sum() / area
+    score = similarity(a, b, mask)
+    groups, count = label(changed, np.ones((3, 3)))
+    sizes = np.bincount(groups.ravel())[1:]
+    box = None
+    if count:
+        row, col = find_objects(groups, max_label=count)[sizes.argmax()]
+        box = [col.start, row.start, col.stop, row.stop]
+    if fraction >= .15 or score < .75:
+        verdict = "FAIL"
+    elif fraction >= .005 or score < .97 or missing.any() or (count and sizes.max() >= 16):
+        verdict = "REVIEW"
+    else:
+        verdict = "PASS"
+    metrics = dict(verdict=verdict, mean_delta_e=round(float(delta[mask].mean()), 4),
+                   masked_ssim=round(score, 6), changed_pct=round(float(fraction)*100, 4),
+                   lost_alpha_pixels=int(missing.sum()), largest_change_xyxy=box)
+    heat = np.zeros_like(a)
+    heat[mask] = [.15, .24, .3]
+    strength = np.clip(delta/40, 0, 1)
+    heat[mask] += strength[mask, None] * [.85, .25, -.18]
+    heat[missing] = [1, 0, .55]
+    overlay = Image.fromarray(np.uint8(heat*255))
+    if box:
+        ImageDraw.Draw(overlay).rectangle([*box[:2], box[2]-1, box[3]-1], outline="white")
+    return metrics, (ref, edit, overlay)
+
+
+def controls(folder):
+    """Procedural jewellery test pattern with a ring of accent stones."""
+    ref = Image.new("RGBA", (240, 240))
+    draw = ImageDraw.Draw(ref)
+    draw.ellipse((32, 32, 208, 208), fill="#9c641e")
+    draw.ellipse((35, 35, 205, 205), fill="#e6b661")
+    draw.ellipse((54, 54, 186, 186), fill="#ffdf95")
+    draw.ellipse((60, 60, 180, 180), fill="#113e58")
+    for i in range(16):
+        t = np.pi*i/8
+        x, y = round(120+75*np.cos(t)), round(120+75*np.sin(t))
+        draw.ellipse((x-8, y-8, x+8, y+8), fill="white", outline="#886432", width=2)
+        draw.polygon([(x-5,y), (x,y-5), (x+5,y), (x,y+5)], fill="#b1d4e8")
+        p, q = [(120+int(57*np.cos(k)), 120+int(57*np.sin(k))) for k in (t,t+np.pi/8)]
+        draw.polygon([(120,120),p,q], fill=["#168792","#085465","#479ca2","#126c75"][i%4])
+    draw.regular_polygon((120,120,35), 8, fill="#0b444e", outline="#69b8b4")
+    ref.save(folder/"master.png")
+    cases = []
+    for name in ("background", "absent-stone", "recolour"):
+        im = Image.new("RGB", ref.size, "#e3ddd2")
+        im.paste(ref, mask=ref.getchannel("A"))
+        if name == "absent-stone":
+            ImageDraw.Draw(im).ellipse((187,112,203,128), fill="#e6b661")
+        if name == "recolour":
+            ImageDraw.Draw(im).regular_polygon((120,120,35), 8, fill="#a12949")
+            # Change all gemstone facets while preserving the setting.
+            pixels = np.array(im)
+            blue = pixels[..., 2] > pixels[..., 0]
+            yy, xx = np.indices(blue.shape)
+            select = blue & ((xx-120)**2+(yy-120)**2 < 60**2)
+            pixels[select] = pixels[select][:, [2,0,1]]
+            im = Image.fromarray(pixels)
+        im.save(folder/f"{name}.png")
+        cases.append(dict(id=name, reference="master.png", candidate=f"{name}.png"))
+    return cases
+
+
+STYLE = """
+*{box-sizing:border-box}body{margin:auto;max-width:990px;padding:4%;background:#f3f5f4;color:#112e38;font:16px/1.5 system-ui}
+header,article{padding:4%;border-radius:16px;margin-bottom:20px;break-inside:avoid}
+header{background:#10373e;color:white}small{color:#8bdfca;letter-spacing:2px}
+h1,h2,p{margin:6px 0}h1{font:normal clamp(32px,6vw,55px) Georgia}
+article{background:white;border:1px solid #dee5e4}
+b{float:right;padding:6px 12px;border-radius:6px;font-size:13px}
+.PASS{background:#cdf5df}.FAIL{background:#ffd8d5}.REVIEW{background:#ffe5ac}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:2%;margin:18px 0}
+figure{margin:0;text-align:center;font-size:13px;color:#44616c}
+img{width:100%;display:block;background:#eef3f4;border-radius:10px;margin-bottom:6px}
+h2{overflow-wrap:anywhere;font-size:21px}footer{font-size:14px}
+@media print{body{background:white}header{background:white;color:black}small{color:black}}
+"""
+
+
+def preview(im, title):
+    im.thumbnail((640, 640))
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    encoded = base64.b64encode(buf.getvalue()).decode()
+    return f'<figure><img alt="{title}" src="data:image/png;base64,{encoded}">{title}</figure>'
+
+
+def audit(cases, root, out, synthetic=False):
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("Supply a nonempty JSON array")
+    rows, cards, seen = [], [], set()
+    for case in cases:
+        name = case["id"]
+        if not isinstance(name, str) or not name.strip() or name in seen:
+            raise ValueError("Expected a unique nonempty ID")
+        seen.add(name)
+        result, images = compare(root/case["reference"], root/case["candidate"],
+                                 root/case["mask"] if "mask" in case else None)
+        rows.append({"id": name, **result})
+        figures = "".join(preview(im, title) for im, title in
+                          zip(images, ["Original", "Edit", "Change map"]))
+        verdict = result["verdict"]
+        action = {"PASS": "No threshold exceeded. Include in spot checks.",
+                  "REVIEW": "Inspect the highlighted area against the original.",
+                  "FAIL": "Hold for review. Check alignment and request a correction if needed."}
+        cards.append(f"""<article><b class="{verdict}">{verdict}</b><h2>{escape(name)}</h2>
+        <section>{figures}</section><strong>{result['changed_pct']:.2f}% changed</strong>
+        &nbsp; · &nbsp; Mean ΔE76 {result['mean_delta_e']:.2f}
+        &nbsp; · &nbsp; SSIM {result['masked_ssim']:.4f}<p>{action[verdict]}</p></article>""")
+    source = "Synthetic jewellery controls" if synthetic else "Local product comparisons"
+    summary = " · ".join(f"{sum(r['verdict']==v for r in rows)} {v.lower()}"
+                         for v in ("PASS", "REVIEW", "FAIL"))
+    html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product fidelity audit</title><style>{STYLE}</style>
+    <header><small>GENMEDIABENCH / 0.2</small><h1>Product fidelity audit</h1>
+    <p>{source} · {len(rows)} pairs</p><strong>{summary}</strong></header>
+    {''.join(cards)}<footer>Orange indicates colour change. Pink marks lost opacity.
+    Black excludes background. The white box marks the largest connected change.
+    Changed pixels have ΔE76 ≥ 10 or lost opacity. SSIM near 1 indicates similar structure.
+    These provisional rules assume aligned sRGB images. They cannot certify product accuracy.
+    This report contains image previews.</footer></html>"""
+    out.mkdir(parents=True, exist_ok=False)
+    (out/"audit.html").write_text(html, encoding="utf8")
+    (out/"audit.json").write_text(json.dumps({"schema": "fidelity/1", "synthetic": synthetic,
+                                             "rows": rows}, indent=2)+"\n", encoding="utf8")
+    print(summary)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--demo", action="store_true")
+    group.add_argument("--manifest", type=Path)
+    parser.add_argument("-o", "--output", required=True, type=Path, help="New output folder")
+    args = parser.parse_args()
+    if args.demo:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            audit(controls(root), root, args.output, synthetic=True)
+    else:
+        audit(json.loads(args.manifest.read_text(encoding="utf8")),
+              args.manifest.resolve().parent, args.output)
+
+
+if __name__ == "__main__":
+    main()

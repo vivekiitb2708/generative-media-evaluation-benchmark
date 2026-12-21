@@ -2,6 +2,14 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
+## New in 0.2 · Product fidelity audits
+
+Did a background edit change the jewellery itself? Run `python -m pip install .` followed by `gmb-fidelity --demo -o runs/sample`. Open `runs/sample/audit.html` to compare originals, edits and change maps. The demo includes three synthetic controls. The thresholds need validation on real photos.
+
+[Run a catalogue audit and interpret the flags](FIDELITY.md) · [Sample JSON](fidelity-example.json)
+
+## Signal explorer
+
 **How much did a generated or processed output change from a known target?** Compare aligned images, short video clips and PCM audio. Inspect individual errors in an offline dashboard or consume JSON in a regression test.
 
 [Signal explorer source](index.html) · [Example report](example.json) · [Metrics](#metrics) · [Limitations](#limitations)
@@ -63,4 +71,4 @@ A lower difference indicates closer alignment. A rail hit can occur without clip
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.1.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.2.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.

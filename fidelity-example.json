@@ -1,0 +1,43 @@
+{
+  "schema": "fidelity/1",
+  "synthetic": true,
+  "rows": [
+    {
+      "id": "background",
+      "verdict": "PASS",
+      "mean_delta_e": 0.0,
+      "masked_ssim": 1.0,
+      "changed_pct": 0.0,
+      "lost_alpha_pixels": 0,
+      "largest_change_xyxy": null
+    },
+    {
+      "id": "absent-stone",
+      "verdict": "REVIEW",
+      "mean_delta_e": 0.4526,
+      "masked_ssim": 0.985561,
+      "changed_pct": 0.8998,
+      "lost_alpha_pixels": 0,
+      "largest_change_xyxy": [
+        187,
+        112,
+        204,
+        129
+      ]
+    },
+    {
+      "id": "recolour",
+      "verdict": "FAIL",
+      "mean_delta_e": 31.7471,
+      "masked_ssim": 0.918892,
+      "changed_pct": 45.9143,
+      "lost_alpha_pixels": 0,
+      "largest_change_xyxy": [
+        61,
+        61,
+        180,
+        180
+      ]
+    }
+  ]
+}

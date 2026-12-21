@@ -1,0 +1,53 @@
+# GenMediaBench Fidelity · 0.2
+
+Use this local tool to triage **background replacements on aligned product photos**. A cutout supplies the product outline. The program flags changes within that outline for an editor to check.
+
+## Run a sample
+
+With Python 3.10+ in the repository root, run:
+
+```bash
+python -m pip install .
+gmb-fidelity --demo -o runs/sample
+```
+
+Open `runs/sample/audit.html` in a browser. Use `audit.json` for downstream checks. The report embeds previews of both inputs. Keep customer reports private. Each run requires a fresh output directory.
+
+| Synthetic jewellery control | Changed area | Result |
+|---|---:|---|
+| Background replaced | 0% | Pass |
+| One accent stone removed | 0.90% | Review |
+| Centre stone recoloured | 45.91% | Fail |
+
+The demo draws geometric fixtures locally. These are test cases, not measured accuracy on commercial photos.
+
+## Run your own batch
+
+Use trusted, single-frame sRGB files up to 2 megapixels. Match crop, size, angle and product position. Export the original as a transparent PNG or supply a grayscale mask with white product pixels on black. The mask follows the original, so missing areas remain visible to the check. Use one entry per comparison and a unique SKU or edit ID.
+
+```json
+[
+  {"id":"A01","reference":"cutout.png","candidate":"scene.jpg"},
+  {"id":"B01","reference":"original.jpg","candidate":"edit.jpg","mask":"product-mask.png"}
+]
+```
+
+Save as `pairs.json` beside the images. Run `gmb-fidelity --manifest pairs.json -o runs/batch01`. Start with 5–10 pairs to check alignment and report size. A malformed pair stops the batch. The HTML is standalone and separate from the original signal viewer.
+
+## How to interpret a flag
+
+- Reference alpha or mask intensity ≥128 selects the region. Opaque references require a supplied mask. The program does no automatic segmentation, alignment or ICC conversion.
+- ΔE76 is Euclidean distance in D65 Lab. A pixel counts as changed at ΔE76 ≥10 or if candidate alpha falls below 128. Lost pixels use black for the numerical colour and structure calculations.
+- Masked SSIM averages luminance similarity within the product using 7×7 uniform windows, population moments, and constants 0.01² and 0.03². Mask normalization excludes background neighbours.
+- **Fail** if at least 15% changed or SSIM falls below 0.75. **Review** otherwise if at least 0.5% changed, SSIM falls below 0.97, any opacity is lost, or an eight-connected change spans at least 16 pixels. Remaining pairs **pass**. Decisions use unrounded numbers.
+- The white rectangle encloses the largest changed cluster. JSON coordinates are left, top, right, bottom with exclusive right and bottom. A cluster can indicate a missing component, a reflection or misalignment. The algorithm does not identify or count stones.
+- Check flags manually. Small defects, new objects outside the outline, subtle hue shifts and partial transparency may escape detection. Lighting and compression can cause false alarms. These are provisional thresholds, unsuitable for automatic publication decisions.
+
+## First pilot
+
+Offer a manually reviewed audit of up to 100 aligned before/after pairs at a test price of US$99. Ask for five permitted sample pairs first. Confirm scope, turnaround, retention and delivery method before accepting a batch. Exclude retouching and reshoots. Keep private inputs and outputs outside version control.
+
+1. Ask the editor to label defects independently before seeing scores. Include acceptable edits and known mistakes.
+2. Run the checks. Manually inspect every pair during the pilot, including passes. Document the SKU, location, visible issue and recommended action.
+3. Return a checked exception list and the preview report. Distinguish confirmed issues from possible ones.
+4. Track missed defects, false alarms, review minutes per image and willingness to reorder. Test any revised thresholds on a separate batch before making performance claims.
