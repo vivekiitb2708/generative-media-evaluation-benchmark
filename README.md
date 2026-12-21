@@ -2,7 +2,13 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## Fidelity 0.4 · Catalogue review
+## Fidelity 0.5 · Pretrained foreground masks
+
+Prepare product masks locally with **gmb-mask**, inspect them, then load the PNGs into the browser batch reviewer. The optional Python model runs on CPU. The existing browser app stays at v0.4 and works offline without the model.
+
+[Setup and photo check](SEGMENTATION.md) · [Automated tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
+
+## Catalogue review
 
 Download the repository, extract it, then open **index.html** with **catalogue.js** beside it. Choose **Batch audit → Sample batch**. Compare originals, edits, change maps and masks. Record decisions and short notes, then export a PDF or machine-readable JSON. No account or server is required.
 
@@ -88,4 +94,4 @@ A lower difference indicates closer alignment. A rail hit can occur without clip
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.4.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.5.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
