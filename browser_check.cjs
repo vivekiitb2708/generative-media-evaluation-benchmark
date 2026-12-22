@@ -8,7 +8,7 @@ const requests=[]
 const server=http.createServer((req,res)=>{
  const path=req.url==='/'?'index.html':req.url.slice(1)
  requests.push([req.method,path])
- if(!/^(index\.html|catalogue\.js|model\.js|web-assets\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){
+ if(!/^(index\.html|catalogue\.js|pilot\.js|model\.js|web-assets\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){
   res.writeHead(404);res.end();return
  }
  res.setHeader('Content-Type',types[path.split('.').pop()]||'application/octet-stream')
@@ -26,6 +26,14 @@ async function test(){
   page.on('request',r=>{if(/^https?:/.test(r.url()))network.push([r.method(),new URL(r.url()).origin])})
   await page.goto(url)
   assert(!requests.some(([,path])=>path.startsWith('web-assets/')))
+  assert(await page.isHidden('#checkout'))
+  await page.evaluate(()=>configurePilot('https://buy.stripe.com/Fixture123',false))
+  assert.equal(await page.getAttribute('#pay','href'),null)
+  await page.check('#agreed')
+  assert.equal(await page.getAttribute('#pay','href'),'https://buy.stripe.com/Fixture123')
+  await page.uncheck('#agreed')
+  assert.equal(await page.getAttribute('#pay','href'),null)
+  await page.evaluate(()=>configurePilot('',false))
   fs.mkdirSync('runs/demo',{recursive:true})
   await page.setViewportSize({width:1100,height:760})
   const shot=async(name,target='#studio')=>{

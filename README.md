@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## Fidelity 0.7 · Jewellery audit
+## Fidelity 0.8 · Jewellery audit
 
 [Read the 16 controlled comparisons](JEWELLERY.md) · [Illustrated PDF](Jewellery-Study.pdf) · [Run the checks](.github/workflows/jewellery.yml)
 
@@ -102,4 +102,10 @@ A lower difference indicates closer alignment. A rail hit can occur without clip
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.7.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.8.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+
+## Pilot setup
+
+The default build prepares enquiries only. After agreeing scope and terms, the operator can enable a hosted checkout by setting the first argument of `configurePilot` in pilot.js to a verified live Stripe Payment Link or PayPal hosted payment URL. Check the merchant, US$99 one-time amount, currency and refund terms before enabling. Never include keys or private customer data. URL checks only restrict the destination. The checkbox is a reminder, not access control. Confirm payment directly in the provider dashboard before starting work.
+
+The browser workflow captures 45 demo frames from controlled examples in the short-lived `demo-frames` artifact. For a hosted copy, place the captioned Fidelity-Demo.mp4 alongside index.html and set the second argument to true. The video loads on demand. Keep prospect records outside the site and repository.

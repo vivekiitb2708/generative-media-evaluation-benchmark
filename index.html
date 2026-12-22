@@ -28,6 +28,9 @@ aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6
 <nav><strong>Fidelity</strong><div class="line"><a href="signals.html">Signal explorer</a><a href="#pilot">Pilot pricing</a><a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark">GitHub ↗</a></div></nav>
 <header><div><small>GenMediaBench / Product photography</small><h1>Did the edit change<br><em>the product?</em></h1></div>
 <div><p>Compare catalogue photos before and after a background edit. Spot colour shifts and missing details before publishing.</p><button class="primary" id="start">Check my images ↑</button> <button id="demo">Jewellery demo</button> <button id="goBatch">Batch audit</button></div></header>
+<details hidden id="walkthrough"><summary>Watch the two-minute walkthrough</summary>
+<video id="film" controls playsinline preload="none" aria-label="Fidelity walkthrough with on-screen explanations" style="width:100%;background:#082e29"></video>
+<p>Compare a synthetic jewel, inspect a cup mask and record a batch correction. This walkthrough uses on-screen text without sound.</p></details>
 <main id="studio">
 <div class="line"><small id="source">Synthetic jewellery demo</small><button id="photoDemo">Try AI on a cup photo</button><select aria-label="Example" id="sample"><option value="stone">Missing accent stone</option><option value="colour">Changed gemstone colour</option><option value="clean">Background only</option></select></div>
 <div id="uploads" hidden><p>Use aligned, same-size PNG or JPEG images up to 2 megapixels and 12 MB each. Photos stay in this tab.</p>
@@ -73,8 +76,11 @@ aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6
 <div id="draft" hidden><p>Review your brief, then open your email app. No images are attached.</p>
 <textarea readonly aria-label="Pilot enquiry" id="message" rows="7"></textarea>
 <a class="cta" id="email">Open email app ↗</a></div>
-<p>vivekiitb2708@gmail.com · Confirm timing, secure transfer and payment terms by email. No payment is taken here.</p></section>
-<details><summary>About local AI and the photo test</summary><p>U²-NetP runs on this device through ONNX Runtime Web. The initial download is approximately 16 MB before compression. Masks can include props or miss small details. Check the white region. Photo by Rachel Michetti, courtesy of Pikolo Espresso Bar, CC0. <a href="web-assets/U2NET-LICENSE.txt">Model licence</a> · <a href="web-assets/ORT-LICENSE.txt">Runtime licence</a> · <a href="web-assets/ORT-NOTICES.txt">Notices</a></p></details><footer>GenMediaBench Fidelity · v0.7.0<a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/blob/main/FIDELITY.md">Read the methodology ↗</a></footer>
+<p>vivekiitb2708@gmail.com · Confirm timing, secure transfer and payment terms by email. No payment is taken here.</p>
+<div id="checkout" hidden><label><input type="checkbox" id="agreed"> I have confirmed the scope, timing and terms with Vivek by email.</label>
+<p><a class="cta" id="pay" hidden target="_blank" rel="noopener noreferrer">Continue to US$99 checkout ↗</a></p></div></section>
+<script src="pilot.js"></script>
+<details><summary>About local AI and the photo test</summary><p>U²-NetP runs on this device through ONNX Runtime Web. The initial download is approximately 16 MB before compression. Masks can include props or miss small details. Check the white region. Photo by Rachel Michetti, courtesy of Pikolo Espresso Bar, CC0. <a href="web-assets/U2NET-LICENSE.txt">Model licence</a> · <a href="web-assets/ORT-LICENSE.txt">Runtime licence</a> · <a href="web-assets/ORT-NOTICES.txt">Notices</a></p></details><footer>GenMediaBench Fidelity · v0.8.0<a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/blob/main/FIDELITY.md">Read the methodology ↗</a></footer>
 <script id="engine">
 function neighbours(i,w,h,diagonal,fn){
  const x=i%w,y=Math.floor(i/w)
