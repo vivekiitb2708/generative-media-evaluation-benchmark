@@ -28,3 +28,8 @@ jobs:
       - run: python3 photo_check.py --manual --photo web-assets/coffee.png -o runs/coffee
       - run: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.51.1
       - run: node browser_check.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-frames
+          path: runs/demo/
+          retention-days: 7
