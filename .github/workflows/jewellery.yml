@@ -1,0 +1,25 @@
+name: Jewellery controls
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [jewellery_check.py, .github/workflows/jewellery.yml, fidelity.py, product_masks.py]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ".[segment]"
+      - run: python jewellery_check.py -o runs/jewellery
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jewellery-controls
+          path: runs/jewellery/
+          retention-days: 7
