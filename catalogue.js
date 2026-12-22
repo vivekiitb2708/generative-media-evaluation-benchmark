@@ -163,11 +163,11 @@ function setupCatalogue(){
   for(let i=0;i<rows.length;i+=3){
    g.fillStyle='#ffffff';g.fillRect(0,0,1190,1684)
    g.fillStyle='#103e35';g.fillRect(0,0,1190,215)
-   line('GENMEDIABENCH    /    FIDELITY     0.6                                     '+date,60,55,21,'#bcead6')
+   line('GENMEDIABENCH    /    FIDELITY     0.7                                     '+date,60,55,21,'#bcead6')
    line(title,60,122,46,'white');line(summary(rows),60,178,24,'white')
    rows.slice(i,i+3).forEach((row,k)=>{
     const y=280+k*420
-    line(row.key,60,y,30,'#13392e',820)
+    line(row.key+(row.shift_xy?'    /    Check 1 px shift':''),60,y,30,'#13392e',820)
     line(row.verdict,955,y,28,row.verdict==='PASS'?'#006b55':'#95361e')
     if(row.images){
      row.images.forEach((im,j)=>{
@@ -207,6 +207,7 @@ function setupCatalogue(){
  function drawRow(row){
   const card=add($('list'),'article')
   add(card,'strong',row.key+' · '+row.verdict)
+  if(row.shift_xy)add(card,'p','Possible one-pixel shift. Realign and rerun. Initial flag: '+row.raw_verdict)
   if(row.error){add(card,'p',row.error);return}
   add(card,'p',row.changed_pct.toFixed(2)+'% changed · '+row.method)
   for(const [i,c] of row.images.entries()){

@@ -2,7 +2,13 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## Fidelity 0.6 · Browser AI
+## Fidelity 0.7 · Jewellery audit
+
+[Read the 16 controlled comparisons](JEWELLERY.md) · [Illustrated PDF](Jewellery-Study.pdf) · [Run the checks](.github/workflows/jewellery.yml)
+
+A one-pixel offset triggered a raw failure on all four museum photographs. The browser and Python evaluator now identify exact horizontal or vertical one-pixel shifts on flagged images and request realignment. The score and original flag remain available in JSON. The pilot form prepares an email locally. Nothing is submitted automatically.
+
+## Browser AI
  
 Choose **Try AI on a cup photo** for a real-photo control. For the browser model, [build the assets and serve locally](SEGMENTATION.md#browser-inference-in-v06). The source checkout alone does not contain model weights.
 
@@ -96,4 +102,4 @@ A lower difference indicates closer alignment. A rail hit can occur without clip
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.5.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.7.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.

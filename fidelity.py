@@ -44,6 +44,20 @@ def load(path):
         return ImageOps.exif_transpose(im).convert("RGBA")
 
 
+def alignment(ref, edit):
+    """Detect exact one-pixel translations over the overlapping RGBA region."""
+    a, b = np.asarray(ref), np.asarray(edit)
+    h, w = a.shape[:2]
+    if min(h, w) < 7:
+        return None
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        y, x = max(0, -dy), max(0, -dx)
+        end_y, end_x = h-max(0, dy), w-max(0, dx)
+        if np.array_equal(a[y:end_y, x:end_x], b[y+dy:end_y+dy, x+dx:end_x+dx]):
+            return [dx, dy]
+    return None
+
+
 def compare(reference, candidate, mask_path=None):
     ref, edit = load(reference), load(candidate)
     region = load(mask_path).convert("L") if mask_path else ref.getchannel("A")
@@ -74,7 +88,11 @@ def compare(reference, candidate, mask_path=None):
         verdict = "REVIEW"
     else:
         verdict = "PASS"
-    metrics = dict(verdict=verdict, mean_delta_e=round(float(delta[mask].mean()), 4),
+    raw_verdict = verdict
+    offset = alignment(ref, edit) if verdict != "PASS" else None
+    if offset:
+        verdict = "REVIEW"
+    metrics = dict(raw_verdict=raw_verdict, shift_xy=offset, verdict=verdict, mean_delta_e=round(float(delta[mask].mean()), 4),
                    masked_ssim=round(score, 6), changed_pct=round(float(fraction)*100, 4),
                    lost_alpha_pixels=int(missing.sum()), largest_change_xyxy=box)
     heat = np.zeros_like(a)
@@ -167,6 +185,8 @@ def audit(cases, root, out, synthetic=False):
         action = {"PASS": "No threshold exceeded. Include in spot checks.",
                   "REVIEW": "Inspect the highlighted area against the original.",
                   "FAIL": "Hold for review. Check alignment and request a correction if needed."}
+        if result["shift_xy"]:
+            action["REVIEW"] = "Possible one-pixel shift. Realign and rerun before judging the product."
         cards.append(f"""<article><b class="{verdict}">{verdict}</b><h2>{escape(name)}</h2>
         <section>{figures}</section><strong>{result['changed_pct']:.2f}% changed</strong>
         &nbsp; · &nbsp; Mean ΔE76 {result['mean_delta_e']:.2f}
@@ -177,7 +197,7 @@ def audit(cases, root, out, synthetic=False):
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Product fidelity audit</title><style>{STYLE}</style>
-    <header><small>GENMEDIABENCH / 0.6</small><h1>Product fidelity audit</h1>
+    <header><small>GENMEDIABENCH / 0.7</small><h1>Product fidelity audit</h1>
     <p>{source} · {len(rows)} pairs</p><strong>{summary}</strong></header>
     {''.join(cards)}<footer>Orange indicates colour change. Pink marks lost opacity.
     Black excludes background. The white box marks the largest connected change.

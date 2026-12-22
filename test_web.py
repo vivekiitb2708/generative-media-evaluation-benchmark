@@ -34,6 +34,12 @@ for(let i of [44,45,54,55])solid[i*4]=0
 assert.equal(segment(solid,10,10,null,false).size,4)
 assert.equal(segment(solid,10,10,null,true).size,100)
 assert.equal(inspect(solid,solid,10,10,null).metrics.verdict,'PASS')
+const pattern=Buffer.from(Array.from({length:1600},(_,i)=>i%4===3?255:(i*31)%251))
+const moved=Buffer.from(pattern)
+for(let y=0;y<20;y++)pattern.copy(moved,80*y+4,80*y,80*y+76)
+const aligned=inspect(pattern,moved,20,20,null,true).metrics
+assert.equal(aligned.verdict,'REVIEW')
+assert.deepEqual(aligned.shift_xy,[1,0])
 console.log(JSON.stringify(results))
 """
             actual = json.loads(subprocess.check_output(["node", "-e", engine+code], cwd=root))
