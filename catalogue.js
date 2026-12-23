@@ -75,7 +75,37 @@ function pdfBytes(images){
  put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n')
  return new Blob(parts,{type:'application/pdf'})
 }
-if(typeof module!=='undefined')module.exports={pairFiles,classify,pdfBytes}
+// Only fixed labels and counts may enter this export. Never serialize user fields.
+function reviewCounts(rows,synthetic){
+ const flags={PASS:0,REVIEW:0,FAIL:0,ERROR:0}
+ const decisions={Approved:0,'Needs correction':0,Escalate:0,Unchecked:0}
+ let flaggedApproved=0,passCorrections=0
+ for(const {verdict,review} of rows){
+  if(!Object.hasOwn(flags,verdict))throw Error('Unknown flag')
+  flags[verdict]++
+  if(verdict==='ERROR')continue
+  if(!Object.hasOwn(decisions,review))throw Error('Unknown review')
+  decisions[review]++
+  if(verdict!=='PASS'&&review==='Approved')flaggedApproved++
+  if(verdict==='PASS'&&review==='Needs correction')passCorrections++
+ }
+ const reviewed=rows.length-flags.ERROR-decisions.Unchecked
+ return {source:synthetic?'Synthetic demo':'Local batch',total:rows.length,reviewed,flags,decisions,
+  flaggedApproved,passCorrections,complete:rows.length>0&&reviewed===rows.length}
+}
+function countReport(c){
+ return [
+  'Fidelity 0.9 | '+c.source+' | '+(c.complete?'Review complete':'Incomplete review'),
+  c.reviewed+' of '+c.total+' pairs reviewed',
+  'Automated flags',...Object.entries(c.flags).map(([k,v])=>k+' '+v),
+  'Reviewer decisions',...Object.entries(c.decisions).map(([k,v])=>k+' '+v),
+  'Review or fail approved by reviewer '+c.flaggedApproved,
+  'Pass marked for correction '+c.passCorrections,
+  'Errors need a rerun. Escalations need follow-up. Review completion does not imply approval.',
+  'These counts describe one batch and do not measure model accuracy.'
+ ].join('\n')
+}
+if(typeof module!=='undefined')module.exports={pairFiles,classify,pdfBytes,reviewCounts,countReport}
 else setupCatalogue()
 
 function setupCatalogue(){
@@ -204,6 +234,15 @@ function setupCatalogue(){
  function add(parent,tag,value=''){
   const el=document.createElement(tag);el.textContent=value;parent.append(el);return el
  }
+ function progress(){
+  const c=reviewCounts(rows,sampleBatch)
+  $('reviewMeter').max=c.total
+  $('reviewMeter').value=c.reviewed
+  $('reviewState').textContent=c.source+' · '+c.reviewed+' of '+c.total+' reviewed'+
+   (c.flags.ERROR?' · '+c.flags.ERROR+' need a rerun':'')
+  $('reviewTotals').textContent=Object.entries(c.decisions).map(([k,v])=>v+' '+k).join(' · ')
+ }
+ $('totals').onclick=()=>download(countReport(reviewCounts(rows,sampleBatch)),'txt','text/plain;charset=utf-8')
  function drawRow(row){
   const card=add($('list'),'article')
   add(card,'strong',row.key+' · '+row.verdict)
@@ -217,7 +256,7 @@ function setupCatalogue(){
   const div=add(card,'div');div.className='line'
   const review=add(div,'select');review.setAttribute('aria-label','Reviewer decision for '+row.key)
   for(const text of ['Unchecked','Approved','Needs correction','Escalate'])review.add(new Option(text,text))
-  review.onchange=()=>{row.review=review.value}
+  review.onchange=()=>{row.review=review.value;progress()}
   const note=add(div,'input');note.maxLength=80;note.placeholder='Correction or review note'
   note.setAttribute('aria-label','Notes for '+row.key);note.oninput=()=>{row.note=note.value}
  }
@@ -225,7 +264,7 @@ function setupCatalogue(){
   reset();const id=token;sampleBatch=sample
   $('batchRun').disabled=$('tryBatch').disabled=true
   try{
-   const pairs=sample?['stone','colour','clean'].map(key=>({key})):pairFiles(...groups.map(el=>el.files))
+   const pairs=sample?['stone','colour','clean','unchanged','two-stones'].map(key=>({key})):pairFiles(...groups.map(el=>el.files))
    for(const pair of pairs){
     if(id!==token)return
     $('batchStatus').textContent='Checking '+(rows.length+1)+' of '+pairs.length+' · '+pair.key
@@ -233,7 +272,7 @@ function setupCatalogue(){
     if(id!==token)return
     const row={key:pair.key,review:'Unchecked',note:''}
     try{
-     const images=sample?[gem(),gem(pair.key),null]:await Promise.all(pair.files.map(read))
+     const images=sample?[gem(),gem(pair.key==='unchanged'?null:pair.key),null]:await Promise.all(pair.files.map(read))
      if(id!==token)return
      await productAI.prepare(images,!sample&&$('batchAI').checked)
      if(id!==token)return
@@ -246,7 +285,7 @@ function setupCatalogue(){
     rows.push(row);drawRow(row)
    }
    $('batchStatus').textContent=(sample?'Synthetic examples':'Local batch')+' · Export before changing files or starting another run.'
-   $('counts').textContent=summary(rows);$('exports').hidden=false
+   $('counts').textContent=summary(rows);progress();$('exports').hidden=false
   }catch(e){$('batchStatus').textContent=e.message}
   finally{if(id===token)$('batchRun').disabled=$('tryBatch').disabled=false}
  }

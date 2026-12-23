@@ -21,3 +21,24 @@ async function validate(){
  })
 }
 validate().catch(e=>{console.error(e);process.exitCode=1})
+
+const {reviewCounts,countReport}=require('./catalogue.js')
+const batch=[
+ {verdict:'PASS',review:'Needs correction',key:'PRIVATE',note:'sensitive'},
+ {verdict:'REVIEW',review:'Approved',images:['PRIVATE']},
+ {verdict:'FAIL',review:'Escalate'},
+ {verdict:'PASS',review:'Unchecked'},
+ {verdict:'ERROR',review:'Not scored',error:'PRIVATE'}
+]
+const totals=reviewCounts(batch,false)
+assert.equal(totals.reviewed,3)
+assert.equal(totals.decisions.Unchecked,1)
+assert.equal(totals.flags.ERROR,1)
+assert.equal(totals.complete,false)
+assert.equal(totals.flaggedApproved,1)
+assert.equal(totals.passCorrections,1)
+assert.doesNotMatch(countReport(totals),/PRIVATE|sensitive/)
+assert.match(countReport(reviewCounts(batch.slice(0,3),true)),/Synthetic demo .*Review complete/)
+assert.equal(reviewCounts([batch[4]],false).complete,false)
+assert.equal(reviewCounts([],false).complete,false)
+assert.throws(()=>reviewCounts([{verdict:'PASS',review:'unknown'}],false))

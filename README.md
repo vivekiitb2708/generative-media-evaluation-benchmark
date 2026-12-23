@@ -2,7 +2,15 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## Fidelity 0.8 · Jewellery audit
+## Fidelity 0.9 · Five-pair pilot
+
+Open **Batch audit → Sample batch** to review five synthetic jewellery comparisons. Look for a missing stone, a colour change, a background edit, an unchanged control and two missing stones. Inspect each mask before recording a decision.
+
+For a studio trial, select five aligned pairs with matching filename stems. Include an unchanged control and examples of routine edits and known defects. Ask a second reviewer to document expected outcomes independently before comparing results. Use **Download counts only** for the initial discussion. The text file omits names, titles, photos, notes and identifiers. Review the counts before sharing. PDF and JSON exports remain private working files.
+
+An error needs a rerun. An escalation records a decision but still needs follow-up. A completed review does not mean every photo is approved. Disagreements are investigation prompts. Five selected pairs cannot establish accuracy.
+
+### Jewellery audit
 
 [Read the 16 controlled comparisons](JEWELLERY.md) · [Illustrated PDF](Jewellery-Study.pdf) · [Run the checks](.github/workflows/jewellery.yml)
 
@@ -102,7 +110,7 @@ A lower difference indicates closer alignment. A rail hit can occur without clip
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.8.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.9.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
 
 ## Pilot setup
 

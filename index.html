@@ -24,6 +24,9 @@ aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6
 #batchStatus,#learnStatus{white-space:pre-line;overflow-wrap:anywhere}
 @media(max-width:580px){#batch,#trainer{padding:14px}.line>*{min-width:0}#list img{width:49%}}
 #brief label{flex:1;min-width:150px}#brief input,#draft textarea{font:16px system-ui;display:block;border:0;padding:12px;width:100%;margin:6px 0 14px;border-radius:6px;background:#f6f8f4;color:#133e35}
+#progressPanel{margin-top:18px;padding:18px;border:1px solid #a5cfc1;background:#edf8f2;border-radius:12px}
+#progressPanel p{margin:4px 0;font-size:15px}
+#progressPanel progress{margin-top:10px}
 </style>
 <nav><strong>Fidelity</strong><div class="line"><a href="signals.html">Signal explorer</a><a href="#pilot">Pilot pricing</a><a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark">GitHub ↗</a></div></nav>
 <header><div><small>GenMediaBench / Product photography</small><h1>Did the edit change<br><em>the product?</em></h1></div>
@@ -59,15 +62,21 @@ aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6
 <p>Select separate groups of originals and edits. Match by filename before the extension, such as A01.png and A01.jpg. Optional masks use the same names. Each pair must be aligned and within the single-image limits.</p>
 <div class="drops"><label class="drop">Originals<input multiple type="file" accept="image/jpeg,image/png" id="masters"></label><label class="drop">Edits<input multiple type="file" accept="image/jpeg,image/png" id="edits"></label><label class="drop">Masks · optional<input multiple type="file" accept="image/jpeg,image/png" id="masks"></label></div>
 <label><input type="checkbox" id="batchAI"> Use AI for opaque originals without supplied masks</label>
-<div class="line"><label>Report title <input type="text" id="client" maxlength="48" placeholder="Catalogue or client"></label><div><button id="tryBatch">Sample batch</button> <button class="primary" id="batchRun">Run batch</button> <button id="resetBatch">Clear</button></div></div>
+<div class="line"><label>Report title <input type="text" id="client" maxlength="48" placeholder="Catalogue or client"></label><div><button id="tryBatch">Sample batch · 5 pairs</button> <button class="primary" id="batchRun">Run batch</button> <button id="resetBatch">Clear</button></div></div>
 <p id="batchStatus" role="status">Files stay in this tab. Export before clearing or closing.</p>
 <div id="exports" hidden><div class="line"><strong id="counts"></strong><div><button id="batchPDF" class="primary">Download PDF ↓</button> <button id="batchJSON">Batch JSON ↓</button></div></div>
+<section id="progressPanel">
+<div class="line"><strong id="reviewState" role="status"></strong><button id="totals">Download counts only ↓</button></div>
+<progress id="reviewMeter" aria-label="Review progress" style="width:100%;accent-color:#147058"></progress>
+<p id="reviewTotals"></p><p>Counts exclude images, names, notes and report titles. The PDF and batch JSON contain private details.</p>
+</section>
 <p>From left to right, inspect the original, edit, change map and mask. Review decisions are separate from automated flags. Reports include all rows, even errors.</p><div id="list"></div></div>
 </section>
 <details><summary>What happened on four real jewellery photos?</summary>
 <p>We tested four public-domain Met photographs with controlled edits. All four unchanged copies passed. All four colour shifts failed. All four JPEG re-encodes triggered review. Moving each image one pixel also triggered a warning. These examples show why an editor needs to inspect the results.</p>
 <a href="Jewellery-Study.pdf">Open the illustrated study ↗</a></details>
 <section id="pilot"><small>Human review pilot</small><h2>US$99 for up to 100 pairs</h2><p>Get a manually checked list of suspected changes, their locations and recommended corrections. Start with five sample pairs to confirm fit. Retouching and reshoots are excluded.</p>
+<p><a href="#batch">Check five pairs locally ↑</a> · Pick typical edits, include an unchanged control and review every mask. Download counts only to discuss fit. Agree on transfer and deletion before sharing any files.</p>
 <form id="brief">
 <div class="line"><label>Product category <input required maxlength="60" id="category" placeholder="Rings or watches" pattern=".*[^ ].*"></label>
 <label>Image pairs <input required id="qty" type="number" min="1" max="100" value="5"></label>
@@ -80,7 +89,7 @@ aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6
 <div id="checkout" hidden><label><input type="checkbox" id="agreed"> I have confirmed the scope, timing and terms with Vivek by email.</label>
 <p><a class="cta" id="pay" hidden target="_blank" rel="noopener noreferrer">Continue to US$99 checkout ↗</a></p></div></section>
 <script src="pilot.js"></script>
-<details><summary>About local AI and the photo test</summary><p>U²-NetP runs on this device through ONNX Runtime Web. The initial download is approximately 16 MB before compression. Masks can include props or miss small details. Check the white region. Photo by Rachel Michetti, courtesy of Pikolo Espresso Bar, CC0. <a href="web-assets/U2NET-LICENSE.txt">Model licence</a> · <a href="web-assets/ORT-LICENSE.txt">Runtime licence</a> · <a href="web-assets/ORT-NOTICES.txt">Notices</a></p></details><footer>GenMediaBench Fidelity · v0.8.0<a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/blob/main/FIDELITY.md">Read the methodology ↗</a></footer>
+<details><summary>About local AI and the photo test</summary><p>U²-NetP runs on this device through ONNX Runtime Web. The initial download is approximately 16 MB before compression. Masks can include props or miss small details. Check the white region. Photo by Rachel Michetti, courtesy of Pikolo Espresso Bar, CC0. <a href="web-assets/U2NET-LICENSE.txt">Model licence</a> · <a href="web-assets/ORT-LICENSE.txt">Runtime licence</a> · <a href="web-assets/ORT-NOTICES.txt">Notices</a></p></details><footer>GenMediaBench Fidelity · v0.9.0<a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/blob/main/FIDELITY.md">Read the methodology ↗</a></footer>
 <script id="engine">
 function neighbours(i,w,h,diagonal,fn){
  const x=i%w,y=Math.floor(i/w)
@@ -239,7 +248,7 @@ function gem(variant){
  const gold=['#87541f','#ffedaf','#bd803b','#fff6c2','#a35a18','#f6cd78','#8b541b']
  band(239,gold);disc(0,0,232,'#704315');band(228,gold.slice().reverse())
  for(let i=0;i<22;i++){
-  if(i===5&&variant==='stone')continue
+  if((i===5&&variant==='stone')||([12,13].includes(i)&&variant==='two-stones'))continue
   g.save();g.rotate(i*tau/22);g.translate(0,-202);disc(0,0,25,'#815625')
   facets(23,['#acd2de','#fff','#657785','#eeffff','#a7a79d','#fafaff','#d2dbe4']);g.restore()
  }
