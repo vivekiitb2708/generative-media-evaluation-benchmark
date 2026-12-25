@@ -9,6 +9,7 @@ SMALLEST = .04          # Ignore areas below this share of the product.
 EXPOSURE = .08          # Permitted change in brightness of the whole image.
 WHITE_BALANCE = .03     # Permitted change per colour channel, on top of exposure.
 LIGHT_SLOPE = .16       # Permitted change in brightness from the product centre to its edge.
+BORDERLINE = 1.0        # From here up to NOTICEABLE, a person should decide.
 NOTICEABLE = 1.3        # CIEDE2000 difference left after permitted corrections that counts as a shift.
 
 
