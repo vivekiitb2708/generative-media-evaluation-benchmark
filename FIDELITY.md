@@ -32,7 +32,17 @@ Use trusted, single-frame sRGB files up to 2 megapixels. Match crop, size, angle
 ]
 ```
 
-Save as `pairs.json` beside the images. Run `gmb-fidelity --manifest pairs.json -o runs/batch01`. Start with 5–10 pairs to check alignment and report size. A malformed pair stops the batch. The HTML is standalone and separate from the original signal viewer.
+Save as `pairs.json` beside the images. Run `gmb-fidelity --manifest pairs.json -o runs/batch01`. Start with 5–10 pairs to check alignment and report size. A pair that cannot be read is marked ERROR and the rest are still checked. A repeated or missing ID stops the batch. The HTML is standalone and separate from the original signal viewer.
+
+## Use it in a script
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every pair was checked and passed |
+| 1 | At least one pair is REVIEW or FAIL. Other pairs may be unchecked |
+| 2 | Nothing was flagged, but a pair was not checked or the batch could not run |
+
+To compare a report with independent labels, run `gmb-validate runs/batch01/audit.json labels.json`. Labels map each pair ID to "ok" or "defect".
 
 ## How to interpret a flag
 

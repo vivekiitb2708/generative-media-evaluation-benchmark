@@ -1,4 +1,4 @@
-"""Known problems in 0.9, written as tests of the behaviour we want.
+"""Known problems, written as tests of the behaviour we want.
 
 Tests marked expectedFailure describe problems that are still open. When a fix
 lands, unittest fails the run with an "unexpected success": remove the marker
@@ -69,18 +69,15 @@ class KnownProblems(unittest.TestCase):
         big.save(self.root/"big.png")
         self.assertEqual(compare(self.root/"big.png", self.root/"big.png")[0]["verdict"], "PASS")
 
-    @unittest.expectedFailure
     def test_flagged_batch_has_nonzero_exit_code(self):
         code, _ = self.run_cli([dict(id="a", reference="master.png", candidate="recolour.png")])
         self.assertNotEqual(code, 0)
 
-    @unittest.expectedFailure
     def test_one_bad_file_keeps_the_other_results(self):
         _, out = self.run_cli([dict(id="a", reference="master.png", candidate="background.png"),
                                dict(id="b", reference="master.png", candidate="absent.png")])
         self.assertTrue((out/"audit.json").exists())
 
-    @unittest.expectedFailure
     def test_validator_accepts_command_line_report(self):
         from validate_batch import score
         _, out = self.run_cli([dict(id="a", reference="master.png", candidate="background.png")])
@@ -97,6 +94,7 @@ class KnownProblems(unittest.TestCase):
         version = re.search(r'^version = "(\d+\.\d+)', text("pyproject.toml"), re.M)[1]
         labels = {"browser HTML": re.findall(r"Fidelity · v?(\d+\.\d+)", text("index.html")),
                   "browser PDF": re.findall(r"FIDELITY\s+(\d+\.\d+)", text("catalogue.js")),
+                  "browser counts": re.findall(r"'Fidelity (\d+\.\d+)", text("catalogue.js")),
                   "command line": re.findall(r"GENMEDIABENCH / (\d+\.\d+)", text("fidelity.py"))}
         for report, found in labels.items():
             with self.subTest(report=report):
