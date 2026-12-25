@@ -5,10 +5,11 @@ from html import escape
 import io
 import json
 from pathlib import Path
+import sys
 import tempfile
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
 from scipy.ndimage import find_objects, label, uniform_filter
 
 
@@ -150,7 +151,7 @@ header{background:#10373e;color:white}small{color:#8bdfca;letter-spacing:2px}
 h1,h2,p{margin:6px 0}h1{font:normal clamp(32px,6vw,55px) Georgia}
 article{background:white;border:1px solid #dee5e4}
 b{float:right;padding:6px 12px;border-radius:6px;font-size:13px}
-.PASS{background:#cdf5df}.FAIL{background:#ffd8d5}.REVIEW{background:#ffe5ac}
+.PASS{background:#cdf5df}.FAIL{background:#ffd8d5}.REVIEW{background:#ffe5ac}.ERROR{background:#dfe4e6}
 section{display:grid;grid-template-columns:repeat(3,1fr);gap:2%;margin:18px 0}
 figure{margin:0;text-align:center;font-size:13px;color:#44616c}
 img{width:100%;display:block;background:#eef3f4;border-radius:10px;margin-bottom:6px}
@@ -167,17 +168,63 @@ def preview(im, title):
     return f'<figure><img alt="{title}" src="data:image/png;base64,{encoded}">{title}</figure>'
 
 
-def audit(cases, root, out, synthetic=False):
+class BatchError(ValueError):
+    """The whole batch cannot start, for example because an ID is repeated."""
+
+
+def check_batch(cases):
+    """Reject problems that make every result ambiguous before reading any image."""
     if not isinstance(cases, list) or not cases:
-        raise ValueError("Supply a nonempty JSON array")
-    rows, cards, seen = [], [], set()
+        raise BatchError("Supply a nonempty JSON array")
+    seen = set()
+    for case in cases:
+        name = case.get("id") if isinstance(case, dict) else None
+        if not isinstance(name, str) or not name.strip():
+            raise BatchError("Every pair needs a nonempty text ID")
+        if name in seen:
+            raise BatchError(f"Repeated ID: {name}")
+        seen.add(name)
+
+
+def reason(error, case):
+    """Explain a failed pair without exposing full folder paths in a shared report."""
+    if isinstance(error, KeyError):
+        return f"Missing entry in the manifest: {error.args[0]}"
+    if isinstance(error, FileNotFoundError):
+        names = [Path(case[k]).name for k in ("reference", "candidate", "mask")
+                 if isinstance(case.get(k), str) and Path(case[k]).name == Path(error.filename or "").name]
+        return "File not found: " + (names[0] if names else "check the manifest")
+    if isinstance(error, UnidentifiedImageError):
+        return "A file is not a readable image"
+    if type(error) is ValueError:
+        return str(error)
+    return f"This pair could not be read or compared ({type(error).__name__})"
+
+
+def exit_code(rows):
+    """0: every pair passed. 1: something was flagged. 2: nothing flagged, but a pair was not checked."""
+    verdicts = {row["verdict"] for row in rows}
+    if verdicts & {"REVIEW", "FAIL"}:
+        return 1
+    return 0 if verdicts == {"PASS"} else 2
+
+
+def audit(cases, root, out, synthetic=False):
+    check_batch(cases)
+    if out.exists():
+        raise BatchError("Choose a new output folder")
+    rows, cards = [], []
     for case in cases:
         name = case["id"]
-        if not isinstance(name, str) or not name.strip() or name in seen:
-            raise ValueError("Expected a unique nonempty ID")
-        seen.add(name)
-        result, images = compare(root/case["reference"], root/case["candidate"],
-                                 root/case["mask"] if "mask" in case else None)
+        try:
+            result, images = compare(root/case["reference"], root/case["candidate"],
+                                     root/case["mask"] if "mask" in case else None)
+        except Exception as error:  # One unreadable pair must never hide the others.
+            message = reason(error, case)
+            rows.append({"id": name, "verdict": "ERROR", "error": message})
+            cards.append(f"""<article><b class="ERROR">ERROR</b><h2>{escape(name)}</h2>
+        <p><strong>Not checked.</strong> {escape(message)}. Fix the pair and run it again.</p></article>""")
+            continue
         rows.append({"id": name, **result})
         figures = "".join(preview(im, title) for im, title in
                           zip(images, ["Original", "Edit", "Change map"]))
@@ -193,11 +240,11 @@ def audit(cases, root, out, synthetic=False):
         &nbsp; · &nbsp; SSIM {result['masked_ssim']:.4f}<p>{action[verdict]}</p></article>""")
     source = "Synthetic jewellery controls" if synthetic else "Local product comparisons"
     summary = " · ".join(f"{sum(r['verdict']==v for r in rows)} {v.lower()}"
-                         for v in ("PASS", "REVIEW", "FAIL"))
+                         for v in ("PASS", "REVIEW", "FAIL", "ERROR"))
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Product fidelity audit</title><style>{STYLE}</style>
-    <header><small>GENMEDIABENCH / 0.9</small><h1>Product fidelity audit</h1>
+    <header><small>GENMEDIABENCH / 0.10</small><h1>Product fidelity audit</h1>
     <p>{source} · {len(rows)} pairs</p><strong>{summary}</strong></header>
     {''.join(cards)}<footer>Orange indicates colour change. Pink marks lost opacity.
     Black excludes background. The white box marks the largest connected change.
@@ -209,6 +256,7 @@ def audit(cases, root, out, synthetic=False):
     (out/"audit.json").write_text(json.dumps({"schema": "fidelity/1", "synthetic": synthetic,
                                              "rows": rows}, indent=2)+"\n", encoding="utf8")
     print(summary)
+    return rows
 
 
 def main():
@@ -218,14 +266,18 @@ def main():
     group.add_argument("--manifest", type=Path)
     parser.add_argument("-o", "--output", required=True, type=Path, help="New output folder")
     args = parser.parse_args()
-    if args.demo:
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            audit(controls(root), root, args.output, synthetic=True)
-    else:
-        audit(json.loads(args.manifest.read_text(encoding="utf8")),
-              args.manifest.resolve().parent, args.output)
+    try:
+        if args.demo:
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                audit(controls(root), root, args.output, synthetic=True)
+            return 0  # The demo contains deliberate defects, so flags are expected.
+        cases = json.loads(args.manifest.read_text(encoding="utf8"))
+        return exit_code(audit(cases, args.manifest.resolve().parent, args.output))
+    except (OSError, ValueError) as error:
+        print(f"Batch not run: {error}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

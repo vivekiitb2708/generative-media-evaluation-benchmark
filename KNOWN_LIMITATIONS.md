@@ -1,4 +1,4 @@
-# Known limitations of version 0.9
+# Known limitations of version 0.10
 
 Do not use a PASS from this version as the only check before publishing or delivering an image. It has not been measured on real AI edits or client photos.
 
@@ -13,16 +13,13 @@ Each test in `test_known_problems.py` describes the behaviour we want and is exp
 | Small movement on a new background is not recognised | A one-pixel move gives FAIL with no alignment warning | `test_one_pixel_move_on_new_background_is_recognised` |
 | Objects added beside the product are ignored | A new block outside the mask gives PASS | `test_object_added_beside_product_is_reported` |
 | Images above 2 megapixels are refused | A 2000 × 2000 image stops with an error | `test_four_megapixel_images_are_accepted` |
-| The command line cannot block a delivery | A batch containing FAIL exits with code 0 | `test_flagged_batch_has_nonzero_exit_code` |
-| One bad file loses the batch | No report is written for the good pairs | `test_one_bad_file_keeps_the_other_results` |
-| Command-line reports cannot be validated | `validate_batch.py` accepts only browser batches | `test_validator_accepts_command_line_report` |
 
 ## Open problems without a test
 
 - **Image size changes sensitivity.** A changed cluster needs 16 pixels at any resolution, so a 3 × 3 mark on the 240-pixel demo ring passes.
 - **Half-pixel movement, small turns and resizing** can look like damage.
 - **New camera angles** cannot be compared, and the tool does not say so.
-- **Repeating stones and symmetrical products** will be a risk for any automatic alignment. Version 0.9 has none, so this must be tested when it is added.
+- **Repeating stones and symmetrical products** will be a risk for any automatic alignment. Version 0.10 has none, so this must be tested when it is added.
 - **Lighting and metal colour** can look the same in a photo. The tool cannot tell which one changed.
 - **Two engines.** The rules exist in Python and JavaScript. These tests run the Python engine, except for the version-label test.
 - **Reflective metal, transparent stones, partly hidden products and near-identical variants** have not been evaluated.

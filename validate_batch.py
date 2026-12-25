@@ -1,19 +1,26 @@
-"""Score a Fidelity batch against independent labels keyed by filename stem."""
+"""Score a Fidelity report against independent labels.
+
+Labels use the filename stem for browser batches and the pair ID for command-line reports.
+"""
 import argparse
 import json
 from pathlib import Path
 
 
+KEYS = {"fidelity-batch/1": "key", "fidelity/1": "id"}
+
+
 def score(report, labels):
-    if report.get("schema") != "fidelity-batch/1" or not report.get("rows"):
-        raise ValueError("Expected a nonempty Fidelity batch JSON")
+    field = KEYS.get(report.get("schema"))
+    if not field or not report.get("rows"):
+        raise ValueError("Expected a nonempty Fidelity batch or audit JSON")
     rows = report["rows"]
-    keys = {r["key"] for r in rows}
+    keys = {r[field] for r in rows}
     if len(keys) != len(rows) or keys != set(labels):
         raise ValueError("Expected one independent label per unique report key")
     groups = {k: [] for k in ("detected", "missed", "false_alarm", "clear", "unscored")}
     for row in rows:
-        key, result = row["key"], row["verdict"]
+        key, result = row[field], row["verdict"]
         if result not in ("PASS", "FAIL", "REVIEW", "ERROR") or labels[key] not in ("ok", "defect"):
             raise ValueError("Invalid verdict or label")
         flag = result != "PASS"
@@ -35,10 +42,14 @@ def score(report, labels):
                 coverage=1-len(groups["unscored"])/len(rows))
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("batch", type=Path)
     parser.add_argument("labels", type=Path)
     args = parser.parse_args()
     print(json.dumps(score(json.loads(args.batch.read_text(encoding="utf8")),
                            json.loads(args.labels.read_text(encoding="utf8"))), indent=2))
+
+
+if __name__ == "__main__":
+    main()
