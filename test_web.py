@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from fidelity import controls, compare, load
+from fidelity import NOT_CHECKED, controls, compare, load
 
 
 @unittest.skipUnless(shutil.which("node"), "Needs Node.js")
@@ -40,9 +40,12 @@ for(let y=0;y<20;y++)pattern.copy(moved,80*y+4,80*y,80*y+76)
 const aligned=inspect(pattern,moved,20,20,null,true).metrics
 assert.equal(aligned.verdict,'REVIEW')
 assert.deepEqual(aligned.shift_xy,[1,0])
-console.log(JSON.stringify(results))
+assert.equal(aligned.result,'INCONCLUSIVE')
+console.log(JSON.stringify({results,NOT_CHECKED}))
 """
             actual = json.loads(subprocess.check_output(["node", "-e", engine+code], cwd=root))
+            self.assertEqual(actual["NOT_CHECKED"], NOT_CHECKED)
+            actual = actual["results"]
             self.assertEqual(len(actual), 3)
             for item, truth in zip(actual, expected):
                 for key, value in truth.items():

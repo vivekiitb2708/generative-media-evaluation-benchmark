@@ -9,7 +9,7 @@ canvas{height:100%;width:100%;object-fit:contain;position:absolute;inset:0}#topp
 #divider{position:absolute;height:100%;width:2px;background:white;left:50%;box-shadow:0 0 5px #0004}#divider:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;border-radius:50%;padding:7px 11px;box-shadow:0 2px 12px #0002}
 #slide{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}.frame:focus-within{outline:3px solid #01705b}
 .tabs{justify-content:flex-start;gap:6px;margin-top:12px}.tabs button{font-size:13px;padding:8px 12px;border:0}.tabs [aria-pressed=true]{background:#dff3eb;color:#06503d}
-aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6px 12px;border-radius:24px;font:bold 13px system-ui;color:#794606}#badge.PASS{background:#daf7e9;color:#06503d}#badge.FAIL{background:#fce2df;color:#892f25}aside h2{margin:16px 0;font-size:32px}dl{margin:20px 0}dl div{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #e1e6df;font-size:14px}dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6px 12px;border-radius:24px;font:bold 13px system-ui;color:#794606}#badge.NO-CHANGE-FOUND{background:#daf7e9;color:#06503d}#badge.INCONCLUSIVE{background:#e2dcf5;color:#3f2f78}#badge.CHANGED{background:#fce2df;color:#892f25}aside h2{margin:16px 0;font-size:32px}dl{margin:20px 0}dl div{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #e1e6df;font-size:14px}dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
 #hint,aside p,details{font-size:14px;color:#516562}summary{cursor:pointer}details{margin:18px 0}.drop{display:block;text-align:center;padding:18px 8px;border:1px dashed #7b9e94;overflow-wrap:anywhere;min-width:0}.drop input{display:block;font:12px system-ui;width:100%;margin-top:9px}.drops{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin:16px 0}#err{color:#a03522}#err:empty{display:none}#pilot{background:#103e35;color:white;padding:5%;border-radius:18px;margin:36px 0}#pilot p,#pilot small{color:#d1e5df}#pilot p{max-width:620px}#pilot .cta{background:#d4f5c3;color:#123b31}footer{margin-bottom:30px}select{max-width:100%}[hidden]{display:none!important}
 @media(max-width:780px){header,.grid,.drops{grid-template-columns:1fr;gap:10px}header{margin-top:28px}main{padding:12px}aside{padding:8px}nav{gap:7px}nav a{font-size:12px}nav strong{font-size:18px}.frame{aspect-ratio:1.15}.tabs button{padding:7px}h2{font-size:31px}}
 #batch,#trainer{margin:24px 0;padding:24px;background:white;border:1px solid #dbe0db;border-radius:18px}
@@ -50,11 +50,11 @@ aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6
 <div class="grid" id="result"><div>
 <div class="frame"><canvas id="base"></canvas><canvas id="topper"></canvas><span>Original</span><span>Edit</span><div id="divider"></div><input type="range" id="slide" aria-label="Reveal original" value="50"></div>
 <div class="tabs"><button aria-pressed="true">Compare</button><button>Change map</button><button>Product mask</button></div><p id="hint"></p></div>
-<aside aria-live="polite"><div class="line"><b id="badge"></b><small id="method"></small></div><h2 id="title"></h2><p id="advice"></p>
+<aside aria-live="polite"><div class="line"><b id="badge"></b><small id="method"></small></div><h2 id="title"></h2><p id="advice"></p><p id="gaps"></p>
 <dl><div><dt>Product area changed</dt><dd id="area"></dd></div><div><dt>Mean colour difference · ΔE76</dt><dd id="delta"></dd></div><div><dt>Structural similarity · SSIM</dt><dd id="ssim"></dd></div></dl>
 <button class="primary" id="report">Download audit ↓</button> <button id="maskPNG">Mask PNG ↓</button> <button id="singlePDF">PDF ↓</button> <button id="json">JSON ↓</button>
 <p>HTML and PDF audits include previews. Check the mask and review flagged details manually.</p></aside></div>
-<details><summary>How are decisions made?</summary><p>Pixels count as changed at ΔE76 ≥ 10 or when opacity falls below 50%. A change of 15% or more, or masked SSIM below 0.75, triggers Fail. Review starts at 0.5%, SSIM below 0.97, lost opacity or a cluster of at least 16 pixels. Other pairs pass. Flagged images with an exact one-pixel horizontal or vertical shift across the overlap go to Review. JPEG compression can also trigger Review. These provisional thresholds can miss subtle edits. Lighting and misalignment can cause false alarms.</p><p>Automatic selection uses original transparency or removes similar colours connected to the border. It can miss fine edges and enclosed holes. Confirm the mask before relying on results. This tool does not count stones or verify authenticity.</p></details>
+<details><summary>How are decisions made?</summary><p>Pixels count as changed at ΔE76 ≥ 10 or when opacity falls below 50%. Review starts at 0.5% changed, SSIM below 0.97, lost opacity or a cluster of at least 16 pixels. A change of 15% or more, or SSIM below 0.75, is marked as a large difference. Other pairs show No change found. Different dimensions, or an exact one-pixel shift across the overlap, are Inconclusive. JPEG compression can also trigger Review. These provisional thresholds can miss subtle edits. Lighting and misalignment can cause false alarms.</p><p>Automatic selection uses original transparency or removes similar colours connected to the border. It can miss fine edges and enclosed holes. Confirm the mask before relying on results. This tool does not count stones or verify authenticity.</p></details>
 </main>
 <section id="batch">
 <small>Catalogue review / Up to 100 pairs</small>
@@ -181,6 +181,14 @@ function alignment(a,b,w,h){
  }
  return null
 }
+const NOT_CHECKED=['slight overall colour shifts, such as a metal tint','objects added outside the checked area','small marks and details below the change limits','whether the camera angle matches']
+function notComparable(message){return Object.assign(Error(message),{inconclusive:true})}
+// Mirrors interpret() in fidelity.py. CHANGED is reserved until images can be aligned.
+function interpret(raw,shift,lost){
+ if(shift)return {result:'INCONCLUSIVE',reasons:['possible_shift']}
+ if(raw==='PASS')return {result:'NO CHANGE FOUND',reasons:[]}
+ return {result:'REVIEW',reasons:[raw==='FAIL'?'large_difference':'difference',...(lost?['lost_opacity']:[])]}
+}
 function inspect(a,b,w,h,mask,full=false){
  if(w<7||h<7||w*h>2000000)throw Error('Choose images at least 7 × 7 and at most 2 megapixels.')
  const {m,size,method}=segment(a,w,h,mask,full)
@@ -214,7 +222,7 @@ function inspect(a,b,w,h,mask,full=false){
  const raw_verdict=f>=.15||score<.75?'FAIL':f>=.005||score<.97||lost||largest>=16?'REVIEW':'PASS'
  const shift_xy=raw_verdict==='PASS'?null:alignment(a,b,w,h)
  const verdict=shift_xy?'REVIEW':raw_verdict
- return {heat,m,metrics:{raw_verdict,shift_xy,verdict,method,changed_pct:f*100,mean_delta_e:total/size,masked_ssim:score,lost_alpha_pixels:lost,largest_change_xyxy:box}}
+ return {heat,m,metrics:{...interpret(raw_verdict,shift_xy,lost),raw_verdict,shift_xy,verdict,method,changed_pct:f*100,mean_delta_e:total/size,masked_ssim:score,lost_alpha_pixels:lost,largest_change_xyxy:box}}
 }
 </script>
 <script>
@@ -282,7 +290,8 @@ $('slide').oninput=()=>{
 }
 function analyse(a,b,mask,synthetic,batch=false,photo=false){
  const {width:w,height:h}=a
- if([b,mask].some(c=>c&&(c.width!==w||c.height!==h)))throw Error('Original, edit and mask must have the same dimensions.')
+ if(b.width!==w||b.height!==h)throw notComparable('Inconclusive. The original and edit have different dimensions.')
+ if(mask&&(mask.width!==w||mask.height!==h))throw Error('The mask and original must have the same dimensions.')
  const {heat,m,metrics:r}=inspect(pixels(a),pixels(b),w,h,mask&&pixels(mask),!batch&&!synthetic&&$('mode').value==='full')
  if(mask?.method)r.method=mask.method
  const map=canvas(w,h),region=canvas(w,h),g=context(map)
@@ -296,14 +305,16 @@ function analyse(a,b,mask,synthetic,batch=false,photo=false){
  context(region).putImageData(bw,0,0)
  if(batch)return {images:[a,b,map,region],data:{width:w,height:h,...r}}
  const label=photo?'Cup photo · controlled edit':synthetic?'Synthetic demo · '+$('sample').selectedOptions[0].textContent:'Local comparison'
- current={images:[a,b,map,region],data:{schema:'fidelity-web/1',label,width:w,height:h,...r}}
- $('badge').className=$('badge').textContent=r.verdict
+ current={images:[a,b,map,region],data:{schema:'fidelity-web/1',not_checked:NOT_CHECKED,label,width:w,height:h,...r}}
+ $('badge').textContent=r.result;$('badge').className=r.result.replaceAll(' ','-')
+ $('gaps').textContent='Not checked: '+NOT_CHECKED.join('; ')+'.'
  $('method').textContent=r.method
- $('title').textContent={FAIL:'Hold for inspection',REVIEW:'Check the highlighted area',PASS:'Within the thresholds'}[r.verdict]
- $('advice').textContent=photo?'A turquoise patch was added inside the cup. Check the mask, then select Change map to locate it.':synthetic?{stone:'One accent stone was removed at the right edge. Inspect the change map to see its location.',clean:'Only the background changed. The original cutout defines the area checked.',colour:'The centre stone shifted from green to red. Check its colour against the catalogue.'}[$('sample').value]:'Check the product mask and alignment first. Confirm any suspected change against the original before publishing.'
+ const large=r.reasons.includes('large_difference')
+ $('title').textContent=large?'Large difference':{REVIEW:'Check the highlighted area','NO CHANGE FOUND':'No product change found'}[r.result]
+ $('advice').textContent=photo?'A turquoise patch was added inside the cup. Check the mask, then select Change map to locate it.':synthetic?{stone:'One accent stone was removed at the right edge. Inspect the change map to see its location.',clean:'Only the background changed. The original cutout defines the area checked.',colour:'The centre stone shifted from green to red. Check its colour against the catalogue.'}[$('sample').value]:large?'The product may have changed, or only moved or been resized. Hold it and compare by hand.':'Check the product mask and alignment first. Confirm any suspected change against the original before publishing.'
  if(r.shift_xy){
   $('title').textContent='Check image alignment'
-  $('advice').textContent='Possible one-pixel shift. Realign and rerun before judging the product. Original flag: '+r.raw_verdict+'.'
+  $('advice').textContent='Possible one-pixel shift. Realign and rerun, or review by hand.'
  }
  $('area').textContent=r.changed_pct.toFixed(2)+'%';$('delta').textContent=r.mean_delta_e.toFixed(2);$('ssim').textContent=r.masked_ssim.toFixed(4)
  $('result').hidden=false;$('slide').value=50;$('slide').oninput();show(r.method==='Border estimate'||r.method==='U²-NetP'?2:0)
@@ -362,7 +373,7 @@ $('json').onclick=()=>download(JSON.stringify(current.data,null,2),'json','appli
 $('report').onclick=()=>{
  const {images,data:d}=current
  const figures=images.map((c,i)=>'<figure><img src="'+c.toDataURL()+'"><figcaption>'+['Original','Edit','Change map','Product mask'][i]+'</figcaption></figure>').join('')
- download('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fidelity audit</title><style>body{max-width:850px;margin:auto;padding:4%;font:16px/1.55 system-ui;color:#123b31}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{background:#edf1ed;width:100%}dd{margin:0;font-weight:bold}dl{display:flex;gap:20px;flex-wrap:wrap}</style><strong>GenMediaBench Fidelity · 0.10</strong><h1>'+d.verdict+' · '+d.label+'</h1><p>'+new Date().toISOString()+' · '+d.width+' × '+d.height+' · '+d.method+'</p><section>'+figures+'</section>'+document.querySelector('dl').outerHTML+'<p>'+$('advice').textContent+'</p><p>Orange marks changed pixels and pink marks lost opacity. White outlines the largest change. The mask includes white pixels.</p>'+document.querySelector('details p').outerHTML+'</html>','html','text/html')
+ download('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fidelity audit</title><style>body{max-width:850px;margin:auto;padding:4%;font:16px/1.55 system-ui;color:#123b31}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{background:#edf1ed;width:100%}dd{margin:0;font-weight:bold}dl{display:flex;gap:20px;flex-wrap:wrap}</style><strong>GenMediaBench Fidelity · 0.10</strong><h1>'+d.result+' · '+d.label+'</h1><p>'+new Date().toISOString()+' · '+d.width+' × '+d.height+' · '+d.method+'</p><section>'+figures+'</section>'+document.querySelector('dl').outerHTML+'<p>'+$('advice').textContent+'</p><p>'+$('gaps').textContent+'</p><p>Orange marks changed pixels and pink marks lost opacity. White outlines the largest change. The mask includes white pixels.</p>'+document.querySelector('details p').outerHTML+'</html>','html','text/html')
 }
 $('brief').oninput=()=>{$('draft').hidden=true;$('email').removeAttribute('href')}
 $('brief').onsubmit=e=>{

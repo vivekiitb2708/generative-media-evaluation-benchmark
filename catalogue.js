@@ -75,33 +75,35 @@ function pdfBytes(images){
  put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n')
  return new Blob(parts,{type:'application/pdf'})
 }
+// CHANGED is hidden at zero because no current check can support it.
+function shownResults(flags){return Object.entries(flags).filter(([name,total])=>total||name!=='CHANGED')}
 // Only fixed labels and counts may enter this export. Never serialize user fields.
 function reviewCounts(rows,synthetic){
- const flags={PASS:0,REVIEW:0,FAIL:0,ERROR:0}
+ const flags={'NO CHANGE FOUND':0,REVIEW:0,CHANGED:0,INCONCLUSIVE:0,ERROR:0}
  const decisions={Approved:0,'Needs correction':0,Escalate:0,Unchecked:0}
- let flaggedApproved=0,passCorrections=0
- for(const {verdict,review} of rows){
-  if(!Object.hasOwn(flags,verdict))throw Error('Unknown flag')
-  flags[verdict]++
-  if(verdict==='ERROR')continue
+ let flaggedApproved=0,passCorrections=0,notScored=0
+ for(const {result,review} of rows){
+  if(!Object.hasOwn(flags,result))throw Error('Unknown result')
+  flags[result]++
+  if(result==='ERROR'||result==='INCONCLUSIVE'&&review==='Not scored'){notScored++;continue}
   if(!Object.hasOwn(decisions,review))throw Error('Unknown review')
   decisions[review]++
-  if(verdict!=='PASS'&&review==='Approved')flaggedApproved++
-  if(verdict==='PASS'&&review==='Needs correction')passCorrections++
+  if(result!=='NO CHANGE FOUND'&&review==='Approved')flaggedApproved++
+  if(result==='NO CHANGE FOUND'&&review==='Needs correction')passCorrections++
  }
- const reviewed=rows.length-flags.ERROR-decisions.Unchecked
- return {source:synthetic?'Synthetic demo':'Local batch',total:rows.length,reviewed,flags,decisions,
+ const reviewed=rows.length-notScored-decisions.Unchecked
+ return {source:synthetic?'Synthetic demo':'Local batch',total:rows.length,reviewed,notScored,flags,decisions,
   flaggedApproved,passCorrections,complete:rows.length>0&&reviewed===rows.length}
 }
 function countReport(c){
  return [
   'Fidelity 0.10 | '+c.source+' | '+(c.complete?'Review complete':'Incomplete review'),
   c.reviewed+' of '+c.total+' pairs reviewed',
-  'Automated flags',...Object.entries(c.flags).map(([k,v])=>k+' '+v),
+  'Automated flags',...shownResults(c.flags).map(([k,v])=>k+' '+v),
   'Reviewer decisions',...Object.entries(c.decisions).map(([k,v])=>k+' '+v),
-  'Review or fail approved by reviewer '+c.flaggedApproved,
-  'Pass marked for correction '+c.passCorrections,
-  'Errors need a rerun. Escalations need follow-up. Review completion does not imply approval.',
+  'Flagged or inconclusive approved by reviewer '+c.flaggedApproved,
+  'No change found but marked for correction '+c.passCorrections,
+  'Pairs without a score need a rerun. Escalations need follow-up. Review completion does not imply approval.',
   'These counts describe one batch and do not measure model accuracy.'
  ].join('\n')
 }
@@ -182,7 +184,7 @@ function setupCatalogue(){
   return t
  }
  function summary(rows){
-  return ['PASS','REVIEW','FAIL','ERROR'].map(v=>rows.filter(r=>r.verdict===v).length+' '+v).join('   ·   ')
+  return shownResults(reviewCounts(rows,false).flags).map(([k,v])=>v+' '+k).join('   ·   ')
  }
  function pdf(rows,title){
   const pages=[],date=new Date().toISOString().slice(0,10)
@@ -197,8 +199,8 @@ function setupCatalogue(){
    line(title,60,122,46,'white');line(summary(rows),60,178,24,'white')
    rows.slice(i,i+3).forEach((row,k)=>{
     const y=280+k*420
-    line(row.key+(row.shift_xy?'    /    Check 1 px shift':''),60,y,30,'#13392e',820)
-    line(row.verdict,955,y,28,row.verdict==='PASS'?'#006b55':'#95361e')
+    line(row.key+(row.shift_xy?'    /    Check 1 px shift':row.reasons.includes('large_difference')?'    /    Large difference':''),60,y,30,'#13392e',740)
+    line(row.result,850,y,28,row.result==='NO CHANGE FOUND'?'#006b55':'#95361e')
     if(row.images){
      row.images.forEach((im,j)=>{
       const x=60+270*j,s=Math.min(250/im.width,205/im.height)
@@ -211,8 +213,9 @@ function setupCatalogue(){
     line('Reviewer: '+row.review+(row.note?'   ·   '+row.note:''),60,y+348,23)
     g.fillStyle='#cedbd3';g.fillRect(60,y+375,1070,2)
    })
-   line('Orange shows change, pink shows lost opacity. White in the mask identifies the area checked.',60,1540,21)
-   line('Automated flags are provisional. Check image alignment and product details before publication.',60,1580,21)
+   line('Orange shows change, pink shows lost opacity. White in the mask identifies the area checked.',60,1536,21)
+   line('Not checked: '+NOT_CHECKED.slice(0,2).join('; ')+';',60,1572,21)
+   line(NOT_CHECKED.slice(2).join('; ')+'.',60,1600,21)
    line('Confidential   /   Includes image previews',60,1640,20)
    line((i/3+1)+' / '+Math.ceil(rows.length/3),1010,1640,20)
    pages.push(Uint8Array.from(atob(sheet.toDataURL('image/jpeg',.91).split(',')[1]),c=>c.charCodeAt(0)))
@@ -239,14 +242,15 @@ function setupCatalogue(){
   $('reviewMeter').max=c.total
   $('reviewMeter').value=c.reviewed
   $('reviewState').textContent=c.source+' · '+c.reviewed+' of '+c.total+' reviewed'+
-   (c.flags.ERROR?' · '+c.flags.ERROR+' need a rerun':'')
+   (c.notScored?' · '+c.notScored+' need a rerun':'')
   $('reviewTotals').textContent=Object.entries(c.decisions).map(([k,v])=>v+' '+k).join(' · ')
  }
  $('totals').onclick=()=>download(countReport(reviewCounts(rows,sampleBatch)),'txt','text/plain;charset=utf-8')
  function drawRow(row){
   const card=add($('list'),'article')
-  add(card,'strong',row.key+' · '+row.verdict)
-  if(row.shift_xy)add(card,'p','Possible one-pixel shift. Realign and rerun. Initial flag: '+row.raw_verdict)
+  add(card,'strong',row.key+' · '+row.result)
+  if(row.shift_xy)add(card,'p','Possible one-pixel shift. Realign and rerun, or review by hand.')
+  if(row.reasons.includes('large_difference'))add(card,'p','Large difference. The product may have changed, or only moved or been resized.')
   if(row.error){add(card,'p',row.error);return}
   add(card,'p',row.changed_pct.toFixed(2)+'% changed · '+row.method)
   for(const [i,c] of row.images.entries()){
@@ -280,7 +284,7 @@ function setupCatalogue(){
      Object.assign(row,result.data,{images:result.images.map(thumbnail)})
     }catch(e){
      if(id!==token)return
-     Object.assign(row,{verdict:'ERROR',error:e.message,review:'Not scored'})
+     Object.assign(row,{result:e.inconclusive?'INCONCLUSIVE':'ERROR',reasons:[e.inconclusive?'different_size':'unreadable'],verdict:'ERROR',error:e.message,review:'Not scored'})
     }
     rows.push(row);drawRow(row)
    }
@@ -293,6 +297,6 @@ function setupCatalogue(){
  $('tryBatch').onclick=()=>runBatch(true)
  function title(){return (sampleBatch?'Synthetic demo · ':'')+($('client').value.trim()||'Catalogue audit')}
  $('batchPDF').onclick=()=>pdf(rows,title())
- $('batchJSON').onclick=()=>download(JSON.stringify({schema:'fidelity-batch/1',title:title(),synthetic:sampleBatch,
+ $('batchJSON').onclick=()=>download(JSON.stringify({schema:'fidelity-batch/1',title:title(),synthetic:sampleBatch,not_checked:NOT_CHECKED,
   rows:rows.map(({images,...rest})=>rest)},null,2),'json','application/json')
 }
