@@ -1,4 +1,4 @@
-# Known limitations of version 0.12
+# Known limitations of version 0.13
 
 Do not use NO CHANGE FOUND from this version as the only check before publishing or delivering an image. It has not been measured on real AI edits or client photos.
 
@@ -8,12 +8,15 @@ One test in `test_known_problems.py` describes behaviour we want and is expected
 
 | Problem | What happens today | Test |
 |---|---|---|
-| Objects added beside the product are ignored | A new block outside the mask gives NO CHANGE FOUND | `test_object_added_beside_product_is_reported` |
+| A faint watermark on a patterned background can be missed | A pale watermark on marble gives NO CHANGE FOUND | `test_faint_watermark_on_marble_is_reported` |
 
 ## Open problems without a test
 
+- **Table and horizon edges** can be flagged as added objects. This happened in 4 of 8 drawn validation scenes.
+- **Busy backgrounds** can hide additions. The report says when to look beside the product by eye.
+- **Additions that touch the product** are left to the outline check, and very small ones beside it can be ignored.
 - **Slight tints on dull colours can pass.** The permitted correction explains part of any tint. In an informal check, the same tint was caught on four of five real photos and missed on a tan one.
-- **Permitted colour limits are fixed.** A client who allows no colour change at all needs a person to check, because changes within 8% exposure and 3% white balance pass.
+- **Permitted colour limits are fixed.** Changes that 8% exposure and 3% white balance can explain pass, and borderline cases go to a person. A client who allows no colour change needs a person to check every image. A strict colour mode is planned.
 - **Large files are compared at 2,000 pixels a side,** so marks a few pixels wide in a 16-megapixel photo can be lost.
 - **A JPEG saved again as PNG** still contains compression damage that the checker cannot cancel.
 - **New camera angles** cannot be compared. The command line gives INCONCLUSIVE for clear cases.

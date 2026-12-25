@@ -13,6 +13,7 @@ from PIL import Image, ImageCms, ImageDraw, ImageOps, JpegImagePlugin, Unidentif
 from scipy.ndimage import binary_erosion, find_objects, gaussian_filter, label, uniform_filter
 
 from alignment import CannotAlign as NotComparable, align as locate, carry, open_outline
+from surroundings import examine
 from tone import BORDERLINE, NOTICEABLE, colour_shift
 
 
@@ -22,7 +23,7 @@ SOFTEN = .8
 LARGEST = 50_000_000  # Pixels per file.
 WORK_SIDE = 2000       # Larger images are compared at this size.
 NOT_CHECKED = ["colour changes small enough to be a permitted exposure (8%) or white-balance (3%) correction",
-               "separate objects placed beside the product",
+               "faint marks beside the product, or anything added to a busy background",
                "small marks and details below the change limits",
                "the outermost pixels of the product outline"]
 
@@ -114,6 +115,18 @@ def alignment(ref, edit):
     return None
 
 
+def look_beside(rgb, placed, original, m, opaque):
+    """Find things beside the product. What the original already shows at the same place is not an addition."""
+    boxes, busy = examine(rgb, placed, lab)
+    if opaque and boxes:
+        size = rgb.shape[1::-1]
+        before = np.clip(carry(original, m, size, 1), 0, 255)
+        same = np.linalg.norm(lab(gaussian_filter(before, (1.5, 1.5, 0))/255.)
+                              - lab(gaussian_filter(np.float32(rgb), (1.5, 1.5, 0))/255.), axis=2) < 10
+        boxes = [b for b in boxes if same[b[1]:b[3], b[0]:b[2]].mean() < .8]
+    return boxes, busy
+
+
 def prepare(ref, edit, region, settings):
     """Find the product in the edit and redraw the original there, exported in the same way."""
     a, e = np.asarray(ref), np.asarray(edit)
@@ -147,6 +160,9 @@ def prepare(ref, edit, region, settings):
     burnt = (e[..., :3].min(axis=2) >= 250) & (drawn.min(axis=2) < 235) & mask
     if burnt.sum() > .1*mask.sum():
         raise NotComparable("overexposed", "Part of the product is too bright to see")
+    opaque = bool(a[..., 3].min() >= 250)
+    beside, busy = look_beside(e[..., :3].copy(), placed, solid,
+                               np.diag([size[0]/full[0], size[1]/full[1], 1]) @ m, opaque)
     # Keep the product and a margin. The rest of a large photograph only costs memory.
     y, x = np.nonzero(placed > .02)
     corner = max(0, x.min()-12), max(0, y.min()-12)
@@ -154,7 +170,7 @@ def prepare(ref, edit, region, settings):
     cut = np.s_[crop[1]:crop[3], crop[0]:crop[2]]
     return dict(drawn=np.float32(drawn[cut])/255, edit=edit.crop(crop), mask=mask[cut], placed=placed[cut],
                 moved=moved, exported=bool(settings), position=position, zoom=np.divide(full, size), corner=corner,
-                opaque=bool(a[..., 3].min() >= 250))
+                opaque=opaque, beside=beside, busy=busy)
 
 
 def compare(reference, candidate, mask_path=None, align=True):
@@ -212,20 +228,24 @@ def compare(reference, candidate, mask_path=None, align=True):
         colour_reason = "colour_shift" if shifted and shift["difference"] >= NOTICEABLE else "colour_borderline"
         if shifted and verdict == "PASS":
             verdict = "REVIEW"
+        if p["beside"] and verdict == "PASS":
+            verdict = "REVIEW"
     raw_verdict = verdict
     offset = alignment(ref, edit) if verdict != "PASS" and not align else None
     if offset:
         verdict = "REVIEW"
     result, reasons = interpret(raw_verdict, offset, missing.any())
     if align and raw_verdict != "PASS":
-        reasons = (reasons if measured else [])+["outline_unclear"]*bool(gap_box)+[colour_reason]*shifted
+        reasons = (reasons if measured else [])+["outline_unclear"]*bool(gap_box)+[colour_reason]*shifted+["object_beside"]*bool(p["beside"])
     shown = box
     if box and align:  # Report the place in the delivered file, even if it was compared at a smaller size.
         box = [round(float(v)) for v in np.multiply(np.add(box, [*p["corner"]]*2), [*p["zoom"]]*2)]
     metrics = dict(result=result, reasons=reasons, raw_verdict=raw_verdict, shift_xy=offset, verdict=verdict, mean_delta_e=round(float(delta[mask].mean()), 4),
                    masked_ssim=round(score, 6), changed_pct=round(float(fraction)*100, 4),
                    lost_alpha_pixels=int(missing.sum()), largest_change_xyxy=box, position=p.get("position"),
-                   outline_gap_px=gap, colour_shift=shift)
+                   outline_gap_px=gap, colour_shift=shift,
+                   beside=[[round(float(v)) for v in np.multiply(b, [*p["zoom"]]*2)] for b in p["beside"]] if align else None,
+                   busy_background=p.get("busy"))
     heat = np.zeros_like(a)
     heat[mask] = [.15, .24, .3]
     strength = np.clip(delta/40, 0, 1)
@@ -239,6 +259,8 @@ def compare(reference, candidate, mask_path=None, align=True):
         width, height = (max(1, round(v/z)) for v, z in zip(edit.size, p["zoom"]))
         whole = Image.new("RGB", (width, height))
         whole.paste(overlay, p["corner"])
+        for found in p["beside"]:
+            ImageDraw.Draw(whole).rectangle(found, outline="#ff9a3c", width=max(1, width//240))
         overlay = whole
     return metrics, (ref, edit, overlay)
 
@@ -400,6 +422,12 @@ def audit(cases, root, out, synthetic=False):
                       "or the background may match the product.")
         elif "large_difference" in reasons:
             action = "Large difference. The product, its lighting or its colour may have changed. Hold and compare by hand."
+        if "object_beside" in reasons:
+            n = len(result["beside"])
+            extra = f"{n} area{'s' if n > 1 else ''} beside the product may have been added. See the orange box{'es' if n > 1 else ''} in the change map."
+            action = extra if reasons == ["object_beside"] else f"{action}<br>{extra}"
+        elif result["busy_background"]:
+            action += " The background is busy, so look beside the product by eye."
         cards.append(f"""<article><b class="{outcome.replace(' ', '-')}">{outcome}</b><h2>{escape(name)}</h2>
         <section>{figures}</section><strong>{result['changed_pct']:.2f}% changed</strong>
         &nbsp; · &nbsp; Mean ΔE76 {result['mean_delta_e']:.2f}
@@ -409,7 +437,7 @@ def audit(cases, root, out, synthetic=False):
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Product fidelity audit</title><style>{STYLE}</style>
-    <header><small>GENMEDIABENCH / 0.12</small><h1>Product fidelity audit</h1>
+    <header><small>GENMEDIABENCH / 0.13</small><h1>Product fidelity audit</h1>
     <p>{source} · {len(rows)} pairs</p><strong>{summary}</strong>
     <p>Not checked: {"; ".join(NOT_CHECKED)}.</p></header>
     {''.join(cards)}<footer>Orange indicates colour change. Pink marks lost opacity.

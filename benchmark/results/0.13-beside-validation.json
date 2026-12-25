@@ -1,0 +1,412 @@
+{
+ "schema": "benchmark-beside/1",
+ "data": "Rendered illustrations, not photographs or real AI edits",
+ "split": "validation",
+ "opened_because": null,
+ "drawing_sha256": "12e9192455a7fee7f5e03f9b16320d7ddd8b1ea998fbfc9396a8e7eb6f7fd135",
+ "result": {
+  "pairs": 112,
+  "products": 8,
+  "counts": {
+   "caught": 33,
+   "missed": 7,
+   "changed_no_answer": 0,
+   "false_alarm": 4,
+   "cleared": 68,
+   "acceptable_no_answer": 0
+  },
+  "precision": 0.8918918918918919,
+  "recall": 0.825,
+  "f1": 0.8571428571428571,
+  "false_negative_rate": 0.175,
+  "false_positive_rate": 0.05555555555555555,
+  "inconclusive_rate": 0.0,
+  "caught_of_all_changed": 0.825,
+  "cleared_of_all_acceptable": 0.9444444444444444,
+  "intervals": {
+   "precision": [
+    0.8292682926829268,
+    0.9655459770114942
+   ],
+   "recall": [
+    0.75,
+    0.9
+   ],
+   "f1": [
+    0.8055555555555556,
+    0.9113924050632911
+   ],
+   "false_negative_rate": [
+    0.1,
+    0.25
+   ],
+   "false_positive_rate": [
+    0.013888888888888888,
+    0.09722222222222222
+   ],
+   "inconclusive_rate": [
+    0.0,
+    0.3244156195108769
+   ],
+   "caught_of_all_changed": [
+    0.75,
+    0.9
+   ],
+   "cleared_of_all_acceptable": [
+    0.9027777777777778,
+    0.9861111111111112
+   ]
+  },
+  "unjudgeable": {
+   "pairs": 0,
+   "correctly_unanswered": null
+  },
+  "seconds": {
+   "median": 0.3746109950000118,
+   "p95": 0.6813429598999619
+  },
+  "by_category": {
+   "loose_stone": {
+    "truth": "changed",
+    "pairs": 8,
+    "flag": 7,
+    "clear": 1,
+    "none": 0
+   },
+   "extra_jewellery": {
+    "truth": "changed",
+    "pairs": 8,
+    "flag": 7,
+    "clear": 1,
+    "none": 0
+   },
+   "prop": {
+    "truth": "changed",
+    "pairs": 8,
+    "flag": 7,
+    "clear": 1,
+    "none": 0
+   },
+   "text": {
+    "truth": "changed",
+    "pairs": 8,
+    "flag": 8,
+    "clear": 0,
+    "none": 0
+   },
+   "watermark": {
+    "truth": "changed",
+    "pairs": 8,
+    "flag": 4,
+    "clear": 4,
+    "none": 0
+   },
+   "soft_shadow": {
+    "truth": "acceptable",
+    "pairs": 8,
+    "flag": 0,
+    "clear": 8,
+    "none": 0
+   },
+   "hard_shadow": {
+    "truth": "acceptable",
+    "pairs": 8,
+    "flag": 0,
+    "clear": 8,
+    "none": 0
+   },
+   "reflection": {
+    "truth": "acceptable",
+    "pairs": 8,
+    "flag": 0,
+    "clear": 8,
+    "none": 0
+   },
+   "gradient": {
+    "truth": "acceptable",
+    "pairs": 8,
+    "flag": 0,
+    "clear": 8,
+    "none": 0
+   },
+   "table_edge": {
+    "truth": "acceptable",
+    "pairs": 8,
+    "flag": 4,
+    "clear": 4,
+    "none": 0
+   },
+   "marble": {
+    "truth": "acceptable",
+    "pairs": 8,
+    "flag": 0,
+    "clear": 8,
+    "none": 0
+   },
+   "wood": {
+    "truth": "acceptable",
+    "pairs": 8,
+    "flag": 0,
+    "clear": 8,
+    "none": 0
+   },
+   "fabric": {
+    "truth": "acceptable",
+    "pairs": 8,
+    "flag": 0,
+    "clear": 8,
+    "none": 0
+   },
+   "blurred_lights": {
+    "truth": "acceptable",
+    "pairs": 8,
+    "flag": 0,
+    "clear": 8,
+    "none": 0
+   }
+  },
+  "by_family": {
+   "halo": {
+    "counts": {
+     "caught": 10,
+     "missed": 0,
+     "changed_no_answer": 0,
+     "false_alarm": 1,
+     "cleared": 17,
+     "acceptable_no_answer": 0
+    },
+    "precision": 0.9090909090909091,
+    "recall": 1.0,
+    "f1": 0.9523809523809523,
+    "false_negative_rate": 0.0,
+    "false_positive_rate": 0.05555555555555555,
+    "inconclusive_rate": 0.0,
+    "caught_of_all_changed": 1.0,
+    "cleared_of_all_acceptable": 0.9444444444444444
+   },
+   "eternity": {
+    "counts": {
+     "caught": 7,
+     "missed": 3,
+     "changed_no_answer": 0,
+     "false_alarm": 1,
+     "cleared": 17,
+     "acceptable_no_answer": 0
+    },
+    "precision": 0.875,
+    "recall": 0.7,
+    "f1": 0.7777777777777778,
+    "false_negative_rate": 0.3,
+    "false_positive_rate": 0.05555555555555555,
+    "inconclusive_rate": 0.0,
+    "caught_of_all_changed": 0.7,
+    "cleared_of_all_acceptable": 0.9444444444444444
+   },
+   "solitaire": {
+    "counts": {
+     "caught": 4,
+     "missed": 1,
+     "changed_no_answer": 0,
+     "false_alarm": 1,
+     "cleared": 8,
+     "acceptable_no_answer": 0
+    },
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8,
+    "false_negative_rate": 0.2,
+    "false_positive_rate": 0.1111111111111111,
+    "inconclusive_rate": 0.0,
+    "caught_of_all_changed": 0.8,
+    "cleared_of_all_acceptable": 0.8888888888888888
+   },
+   "pendant": {
+    "counts": {
+     "caught": 4,
+     "missed": 1,
+     "changed_no_answer": 0,
+     "false_alarm": 1,
+     "cleared": 8,
+     "acceptable_no_answer": 0
+    },
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8,
+    "false_negative_rate": 0.2,
+    "false_positive_rate": 0.1111111111111111,
+    "inconclusive_rate": 0.0,
+    "caught_of_all_changed": 0.8,
+    "cleared_of_all_acceptable": 0.8888888888888888
+   },
+   "flower": {
+    "counts": {
+     "caught": 4,
+     "missed": 1,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 9,
+     "acceptable_no_answer": 0
+    },
+    "precision": 1.0,
+    "recall": 0.8,
+    "f1": 0.8888888888888888,
+    "false_negative_rate": 0.2,
+    "false_positive_rate": 0.0,
+    "inconclusive_rate": 0.0,
+    "caught_of_all_changed": 0.8,
+    "cleared_of_all_acceptable": 1.0
+   },
+   "bracelet": {
+    "counts": {
+     "caught": 4,
+     "missed": 1,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 9,
+     "acceptable_no_answer": 0
+    },
+    "precision": 1.0,
+    "recall": 0.8,
+    "f1": 0.8888888888888888,
+    "false_negative_rate": 0.2,
+    "false_positive_rate": 0.0,
+    "inconclusive_rate": 0.0,
+    "caught_of_all_changed": 0.8,
+    "cleared_of_all_acceptable": 1.0
+   }
+  },
+  "by_setting": {
+   "background": {
+    "caught": 0,
+    "missed": 0,
+    "changed_no_answer": 0,
+    "false_alarm": 0,
+    "cleared": 0,
+    "acceptable_no_answer": 0
+   },
+   "combined": {
+    "caught": 0,
+    "missed": 0,
+    "changed_no_answer": 0,
+    "false_alarm": 0,
+    "cleared": 0,
+    "acceptable_no_answer": 0
+   }
+  }
+ },
+ "answers": {
+  "R13-loose_stone": "flag",
+  "R13-extra_jewellery": "flag",
+  "R13-prop": "flag",
+  "R13-text": "flag",
+  "R13-watermark": "flag",
+  "R13-soft_shadow": "clear",
+  "R13-hard_shadow": "clear",
+  "R13-reflection": "clear",
+  "R13-gradient": "clear",
+  "R13-table_edge": "flag",
+  "R13-marble": "clear",
+  "R13-wood": "clear",
+  "R13-fabric": "clear",
+  "R13-blurred_lights": "clear",
+  "R14-loose_stone": "flag",
+  "R14-extra_jewellery": "flag",
+  "R14-prop": "flag",
+  "R14-text": "flag",
+  "R14-watermark": "clear",
+  "R14-soft_shadow": "clear",
+  "R14-hard_shadow": "clear",
+  "R14-reflection": "clear",
+  "R14-gradient": "clear",
+  "R14-table_edge": "flag",
+  "R14-marble": "clear",
+  "R14-wood": "clear",
+  "R14-fabric": "clear",
+  "R14-blurred_lights": "clear",
+  "R15-loose_stone": "flag",
+  "R15-extra_jewellery": "flag",
+  "R15-prop": "clear",
+  "R15-text": "flag",
+  "R15-watermark": "flag",
+  "R15-soft_shadow": "clear",
+  "R15-hard_shadow": "clear",
+  "R15-reflection": "clear",
+  "R15-gradient": "clear",
+  "R15-table_edge": "flag",
+  "R15-marble": "clear",
+  "R15-wood": "clear",
+  "R15-fabric": "clear",
+  "R15-blurred_lights": "clear",
+  "R16-loose_stone": "flag",
+  "R16-extra_jewellery": "flag",
+  "R16-prop": "flag",
+  "R16-text": "flag",
+  "R16-watermark": "clear",
+  "R16-soft_shadow": "clear",
+  "R16-hard_shadow": "clear",
+  "R16-reflection": "clear",
+  "R16-gradient": "clear",
+  "R16-table_edge": "flag",
+  "R16-marble": "clear",
+  "R16-wood": "clear",
+  "R16-fabric": "clear",
+  "R16-blurred_lights": "clear",
+  "R17-loose_stone": "flag",
+  "R17-extra_jewellery": "flag",
+  "R17-prop": "flag",
+  "R17-text": "flag",
+  "R17-watermark": "clear",
+  "R17-soft_shadow": "clear",
+  "R17-hard_shadow": "clear",
+  "R17-reflection": "clear",
+  "R17-gradient": "clear",
+  "R17-table_edge": "clear",
+  "R17-marble": "clear",
+  "R17-wood": "clear",
+  "R17-fabric": "clear",
+  "R17-blurred_lights": "clear",
+  "R18-loose_stone": "flag",
+  "R18-extra_jewellery": "flag",
+  "R18-prop": "flag",
+  "R18-text": "flag",
+  "R18-watermark": "clear",
+  "R18-soft_shadow": "clear",
+  "R18-hard_shadow": "clear",
+  "R18-reflection": "clear",
+  "R18-gradient": "clear",
+  "R18-table_edge": "clear",
+  "R18-marble": "clear",
+  "R18-wood": "clear",
+  "R18-fabric": "clear",
+  "R18-blurred_lights": "clear",
+  "R19-loose_stone": "flag",
+  "R19-extra_jewellery": "flag",
+  "R19-prop": "flag",
+  "R19-text": "flag",
+  "R19-watermark": "flag",
+  "R19-soft_shadow": "clear",
+  "R19-hard_shadow": "clear",
+  "R19-reflection": "clear",
+  "R19-gradient": "clear",
+  "R19-table_edge": "clear",
+  "R19-marble": "clear",
+  "R19-wood": "clear",
+  "R19-fabric": "clear",
+  "R19-blurred_lights": "clear",
+  "R20-loose_stone": "clear",
+  "R20-extra_jewellery": "clear",
+  "R20-prop": "flag",
+  "R20-text": "flag",
+  "R20-watermark": "flag",
+  "R20-soft_shadow": "clear",
+  "R20-hard_shadow": "clear",
+  "R20-reflection": "clear",
+  "R20-gradient": "clear",
+  "R20-table_edge": "clear",
+  "R20-marble": "clear",
+  "R20-wood": "clear",
+  "R20-fabric": "clear",
+  "R20-blurred_lights": "clear"
+ },
+ "missed_on_busy_background": 2
+}

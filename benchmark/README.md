@@ -4,12 +4,17 @@ This test set asks one question: can a checker tell a harmless edit from a real 
 
 **These are rendered illustrations, not photographs, client images or real AI edits. The figures below say nothing about accuracy on commercial work.**
 
-## Version 0.12 handles most of these drawings, which is not the same as working on photographs
+## Version 0.13 handles most of these drawings, which is not the same as working on photographs
+
+There are two sets. The first changes the product. The second leaves the product alone and adds things beside it.
+
+### Changes to the product
 
 Validation split: 8 products, 207 pairs. Ranges are 95% intervals.
 
 | Method | Changes caught | False alarms | Precision | F1 | No answer |
 |---|---|---|---|---|---|
+| Version 0.13, command line | 99% (96% to 100%) | 3% (1% to 6%) | 96% (93% to 99%) | 98% (96% to 99%) | 2% (1% to 4%) |
 | Version 0.12, command line | 96% (93% to 99%) | 0% (0% to 32%) | 100% (68% to 100%) | 98% (96% to 99%) | 2% (1% to 4%) |
 | Version 0.11, command line | 90% (86% to 95%) | 8% (5% to 11%) | 90% (87% to 94%) | 90% (88% to 93%) | 2% (1% to 4%) |
 | Version 0.10, and the browser today | 97% (93% to 99%) | 84% (68% to 96%) | 56% (50% to 62%) | 71% (66% to 76%) | 9% (8% to 9%) |
@@ -17,18 +22,32 @@ Validation split: 8 products, 207 pairs. Ranges are 95% intervals.
 | Mean colour difference | 55% (42% to 69%) | 35% (31% to 41%) | 59% (51% to 65%) | 57% (47% to 67%) | 0% (0% to 32%) |
 | Flag everything | 100% (68% to 100%) | 100% (68% to 100%) | 48% (45% to 49%) | 64% (62% to 66%) | 0% (0% to 32%) |
 
-**Read the 0% with care.** All 96 harmless pairs were cleared, but they come from only 8 products, so the true rate on drawings like these could be as high as 32%. The checker's permitted limits, 8% exposure and 3% white balance, were also chosen to cover the limits written into this test set. A studio with stricter or looser rules would see different results.
+**Why false alarms rose from 0% to 3%.** Version 0.13 sends borderline colour to a person. On validation that flagged 3 of 96 harmless pairs, all of them permitted lighting or white-balance changes. These are not errors in the usual sense, but they do cost review time.
 
-What 0.12 still gets wrong:
+**Read the rates with care.** The pairs come from only 8 products. The permitted limits, 8% exposure and 3% white balance, were chosen to cover the limits written into this test set. A studio with stricter or looser rules would see different results.
 
-- **Missed on validation:** 2 of 3 duplicated parts that stand apart from the product, and 1 of 8 invented parts.
-- **No answer:** all 4 near-identical variants, which sends them to a person.
-- **False alarms on development:** 2 of 12 slight perspective changes.
-- **When the right answer is "cannot tell":** 20 of 24 validation pairs were left unanswered and 4 were flagged. None passed.
+Version 0.13 missed 1 of 8 invented parts and gave no answer for all 4 near-identical variants, which sends them to a person.
+
+### Things added beside the product
+
+Validation split: 8 products, 112 scenes. An addition counts as caught only when a reported box is on it.
+
+| Added | Missed | | Normal scenery | Wrongly flagged |
+|---|---|---|---|---|
+| Loose stone | 1 of 8 | | Soft and hard shadows | 0 of 16 |
+| Extra jewellery | 1 of 8 | | Reflection | 0 of 8 |
+| Prop | 1 of 8 | | Gradient, marble, wood, fabric | 0 of 32 |
+| Text | 0 of 8 | | Blurred lights | 0 of 8 |
+| Watermark | **4 of 8** | | Table edge | **4 of 8** |
+| **All** | **18% (10% to 25%)** | | **All** | **6% (1% to 10%)** |
+
+Development results were better, with 8% missed and 1% wrongly flagged, so the method fits the scenes it was built on more closely than new ones. One attempt to fix table edges, on freshly drawn development scenes, did not help and was dropped.
 
 The median time was 0.18 seconds per pair for 480-pixel images. A 16-megapixel pair took 4 to 6 seconds and about 1.3 GB of memory on one Linux machine.
 
-**How independent is this?** Limits were set on development products. For 0.12, validation was run once, after the method was fixed. It was looked at twice while building 0.11, so it is no longer fully fresh. The locked test split has not been used.
+**How independent is this?** Limits were set on development products. Validation has now been looked at while building several versions, so it is no longer fresh. The locked test split has not been scored in either set.
+
+**Tuning on drawings stops here.** The next evidence has to come from real jewellery photographs.
 
 ## What is in it
 
@@ -56,6 +75,7 @@ All pairs from one product stay in one split. **The test split has never been sc
 python -m pip install . -c constraints-test.txt
 python -m benchmark.run --split development -o runs/development.json
 python -m benchmark.run --split validation --limits runs/development.json -o runs/validation.json
+python -m benchmark.run_beside --split validation -o runs/beside.json
 ```
 
 CI repeats the validation run and fails if any answer from the current checker changes. Results for earlier versions are kept in `results/` for comparison. An intended improvement must update the published results in the same pull request.

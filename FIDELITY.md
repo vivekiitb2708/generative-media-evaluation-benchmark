@@ -57,12 +57,14 @@ To compare a report with independent labels, run `gmb-validate runs/batch01/audi
 - When the edit is a JPEG, the original is saved with the same settings before comparing, so normal compression cancels out. This works only on the delivered JPEG itself, not on a JPEG later saved as PNG.
 - The product is split into up to five colour areas. A `colour_shift` flag means one area differs by CIEDE2000 1.3 or more after the most forgiving permitted correction: 8% exposure, 3% white balance per channel and a gentle slope in lighting. `colour_shift` in the JSON gives the colours before and after.
 - If the original has a colour profile and the edit has lost it, the colours really do display differently and may be flagged.
+- A shift of 1.0 to 1.3 gives REVIEW with the reason `colour_borderline`, so a person decides.
+- The scene beside the product is searched for compact, sharp-edged things that stand out, giving `object_beside` and boxes in `beside`. Even darkening is treated as shadow and mirror images of the product as reflection. Things the original already shows in the same place are ignored. `busy_background` is true when the pattern is strong enough to hide faint additions.
 - The outline is checked for places with no visible edge, which suggests an added or reshaped part. A background close to the product colour can cause the same flag.
 - ΔE76 is Euclidean distance in D65 Lab. A pixel counts as changed at ΔE76 ≥10 or if candidate alpha falls below 128. Lost pixels use black for the numerical colour and structure calculations.
 - Masked SSIM averages luminance similarity within the product using 7×7 uniform windows, population moments, and constants 0.01² and 0.03². Mask normalization excludes background neighbours.
 - These limits set the older `verdict`. **Fail** if at least 15% changed or SSIM falls below 0.75. **Review** otherwise if at least 0.5% changed, SSIM falls below 0.97, any opacity is lost, or an eight-connected change spans at least 0.015% of the product area and never fewer than 6 pixels. The browser uses a fixed 16 pixels. Remaining pairs **pass**. Decisions use unrounded numbers.
 - The white rectangle encloses the largest changed cluster. JSON coordinates are left, top, right, bottom with exclusive right and bottom. Coordinates refer to the edited file. A cluster can indicate a missing component or a reflection. The algorithm does not identify or count stones.
-- Check flags manually. Small defects, separate objects beside the product, colour changes within the permitted range and partial transparency may escape detection. Lighting can cause false alarms. These are provisional thresholds, unsuitable for automatic publication decisions.
+- Check flags manually. Small defects, faint marks beside the product, colour changes within the permitted range and partial transparency may escape detection. Lighting can cause false alarms. These are provisional thresholds, unsuitable for automatic publication decisions.
 
 ## First pilot
 
