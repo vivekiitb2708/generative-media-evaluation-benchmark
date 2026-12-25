@@ -30,6 +30,7 @@ For a batch, 1 takes priority over 2. A batch that cannot start returns 2.
 
 ### Added
 
+- A benchmark of 1,047 rendered pairs with known truth, a locked test split and published results. See `benchmark/README.md`.
 - `result` and `reasons` on every row, in the command line and the browser.
 - `not_checked` in JSON, and the same list in HTML and PDF reports.
 - `inconclusive_rate` in validation results.
