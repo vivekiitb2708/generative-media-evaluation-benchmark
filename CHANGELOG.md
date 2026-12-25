@@ -1,6 +1,27 @@
 # Changelog
 
-## 0.11.0 · Unreleased
+## 0.12.0 · Unreleased
+
+The command line now notices slight metal-colour changes, ignores ordinary JPEG compression and accepts large files. On rendered validation images, changes caught rose from 90% to 96% and false alarms fell from 8% to 0%. See `benchmark/README.md` for why this will not hold on photographs.
+
+### Changed results
+
+- A shift in the typical colour of one area gives REVIEW with the reason `colour_shift`.
+- Changes within 8% exposure and 3% white balance are treated as permitted.
+- JPEG edits are compared with the original saved in the same way.
+- The smallest change that counts now grows with the product, instead of a fixed 16 pixels.
+- Embedded colour profiles are converted to sRGB. An unreadable profile, or CMYK without one, gives ERROR.
+
+### Added
+
+- Files up to 50 megapixels, compared at up to 2,000 pixels a side. The limit was 2 megapixels.
+- `colour_shift` on each compared row, and colour swatches in the HTML report.
+
+### Not changed
+
+- The browser page still uses the 0.10 rules and its 2-megapixel limit.
+
+## 0.11.0
 
 The command line now finds the product in the edit before comparing. On rendered validation images, false alarms fell from 84% to 8%. Changes caught fell from 97% to 90%, because 0.10 caught many by flagging almost everything. See `benchmark/README.md`.
 

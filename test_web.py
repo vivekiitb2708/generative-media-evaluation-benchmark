@@ -49,8 +49,8 @@ console.log(JSON.stringify({results,NOT_CHECKED}))
             self.assertEqual(len(actual), 3)
             for item, truth in zip(actual, expected):
                 for key, value in truth.items():
-                    if key in ("position", "outline_gap_px"):
-                        self.assertIsNone(value)  # The browser cannot align yet.
+                    if key in ("position", "outline_gap_px", "colour_shift"):
+                        self.assertIsNone(value)  # The browser cannot align or check tone yet.
                         continue
                     if isinstance(value, float):
                         self.assertAlmostEqual(item[key], value, places=4)
