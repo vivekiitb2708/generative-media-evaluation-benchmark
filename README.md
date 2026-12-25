@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## Fidelity 0.11 · Five-pair pilot
+## Fidelity 0.12 · Five-pair pilot
 
 Open **Batch audit → Sample batch** to review five synthetic jewellery comparisons. Look for a missing stone, a colour change, a background edit, an unchanged control and two missing stones. Inspect each mask before recording a decision.
 
@@ -12,7 +12,7 @@ An error needs a rerun. An escalation records a decision but still needs follow-
 
 ### How well does it work?
 
-On rendered test images, the command line caught 90% of product changes and wrongly flagged 8% of harmless edits. These are drawings, not client photos. The browser page does not line images up yet and flags most harmless edits. [See the benchmark and its limits](benchmark/README.md).
+On rendered test images, the command line caught 96% of product changes and flagged none of 96 harmless edits. These are drawings that we made ourselves, not client photos, so expect worse results on real work. The browser page does not line images up yet and flags most harmless edits. [See the benchmark and its limits](benchmark/README.md).
 
 ### Jewellery audit
 
@@ -37,7 +37,7 @@ Download the repository, extract it, then open **index.html** with **catalogue.j
 - **Reports** — export before changing inputs, restarting or closing the tab. PDF pages contain previews and rasterized text. JSON preserves metrics and review notes without embedding photos. Neither format is anonymized.
 - **Validation** — before viewing flags, have an independent reviewer record a JSON object mapping each SKU stem to "ok" or "defect". Run `python validate_batch.py batch.json labels.json` with the saved batch and those labels. REVIEW and CHANGED count as flags. INCONCLUSIVE and ERROR reduce coverage and are excluded from recall and false alarm rates. Undefined rates are null. The bundled demo-labels.json is only for the synthetic web sample. No commercial accuracy is established.
 
-Run every regression suite with one command. It needs Node 20+ and FFmpeg, and stops if either is missing. Four tests are expected to fail because they record [known limitations](KNOWN_LIMITATIONS.md).
+Run every regression suite with one command. It needs Node 20+ and FFmpeg, and stops if either is missing. One test is expected to fail because it records a [known limitation](KNOWN_LIMITATIONS.md).
 
 ```bash
 python -m pip install . -c constraints-test.txt
@@ -123,7 +123,7 @@ The code is available under the [Apache License 2.0](LICENSE). Third-party model
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.11.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.12.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
 
 ## Pilot setup
 

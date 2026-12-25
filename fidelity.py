@@ -9,16 +9,19 @@ import sys
 import tempfile
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageCms, ImageDraw, ImageOps, JpegImagePlugin, UnidentifiedImageError
 from scipy.ndimage import binary_erosion, find_objects, gaussian_filter, label, uniform_filter
 
 from alignment import CannotAlign as NotComparable, align as locate, carry, open_outline
+from tone import NOTICEABLE, colour_shift
 
 
 # CHANGED is reserved until a check can tell a product change from lighting or export.
 RESULTS = ("NO CHANGE FOUND", "REVIEW", "CHANGED", "INCONCLUSIVE", "ERROR")
 SOFTEN = .8
-NOT_CHECKED = ["slight overall colour shifts, such as a metal tint",
+LARGEST = 50_000_000  # Pixels per file.
+WORK_SIDE = 2000       # Larger images are compared at this size.
+NOT_CHECKED = ["colour changes small enough to be a permitted exposure (8%) or white-balance (3%) correction",
                "separate objects placed beside the product",
                "small marks and details below the change limits",
                "the outermost pixels of the product outline"]
@@ -58,11 +61,43 @@ def similarity(a, b, mask):
     return float(np.clip(((2*u*v + .01**2)/(u*u+v*v + .01**2)*contrast)[mask].mean(), -1, 1))
 
 
-def load(path):
+def load(path, limit=LARGEST):
+    """Read a single still as sRGB, upright, with its colour profile applied."""
     with Image.open(path) as im:
-        if im.width * im.height > 2_000_000 or getattr(im, 'n_frames', 1) != 1:
-            raise ValueError("Use a single still up to 2 MP")
-        return ImageOps.exif_transpose(im).convert("RGBA")
+        if im.width * im.height > limit or getattr(im, 'n_frames', 1) != 1:
+            raise ValueError(f"Use a single still up to {limit//1_000_000} MP")
+        profile = im.info.get("icc_profile")
+        im = ImageOps.exif_transpose(im)
+        if profile:
+            try:
+                alpha = im.convert("RGBA").getchannel("A") if im.has_transparency_data else None
+                im = ImageCms.profileToProfile(im if im.mode in ("RGB", "CMYK", "L") else im.convert("RGB"),
+                                               ImageCms.ImageCmsProfile(io.BytesIO(profile)),
+                                               ImageCms.createProfile("sRGB"), outputMode="RGB")
+            except (ImageCms.PyCMSError, OSError, TypeError) as error:
+                raise ValueError("The colour profile in a file could not be read") from error
+            im = im.convert("RGBA")
+            if alpha:
+                im.putalpha(alpha)
+        elif im.mode == "CMYK":
+            raise ValueError("A CMYK file needs an embedded colour profile")
+        return im.convert("RGBA")
+
+
+def export_settings(path):
+    """JPEG settings of the delivered file, or None for other formats."""
+    with Image.open(path) as im:
+        tables, sampling = getattr(im, "quantization", None), None
+        if im.format == "JPEG" and im.mode == "RGB":
+            sampling = JpegImagePlugin.get_sampling(im)
+        return dict(qtables=tables, subsampling=sampling) if tables and sampling in (0, 1, 2) else None
+
+
+def same_export(image, settings):
+    """Save and reopen an image as the edit was saved, so compression affects both alike."""
+    data = io.BytesIO()
+    image.save(data, "JPEG", **settings)
+    return Image.open(data).convert("RGB")
 
 
 def alignment(ref, edit):
@@ -79,41 +114,54 @@ def alignment(ref, edit):
     return None
 
 
-def prepare(ref, edit, region):
-    """Find the product in the edit and redraw the original at that position."""
+def prepare(ref, edit, region, settings):
+    """Find the product in the edit and redraw the original there, exported in the same way."""
     a, e = np.asarray(ref), np.asarray(edit)
     alpha = np.asarray(region, dtype=np.float32)/255
-    solid = np.uint8(a[..., :3]*(a[..., 3:]/255)+128*(1-a[..., 3:]/255)+.5)
+    solid = np.uint8(a[..., :3]*np.float32(a[..., 3:]/255)+128*(1-np.float32(a[..., 3:]/255))+.5)
     found = locate(solid, alpha >= .5, e[..., :3].copy())
-    position, zoom = found.summary(), np.ones(2)
+    position, m, full = found.summary(), found.matrix, edit.size
     scale = position["scale"]
-    if scale > 1.03:  # Compare at the smaller of the two sizes. Enlarging would invent detail.
-        size = tuple(max(1, round(v/scale)) for v in edit.size)
-        zoom = np.divide(edit.size, size)
-        shrink = np.diag([*1/zoom, 1])
-        edit = edit.resize(size, Image.Resampling.LANCZOS)
-        found.matrix, scale, e = shrink @ found.matrix, 1.0, np.asarray(edit)
-    placed = carry(alpha, found.matrix, edit.size, scale)
     y, x = np.nonzero(alpha >= .5)
-    x, y, w = found.matrix @ np.stack([x, y, np.ones_like(x)]).astype(float)
-    if np.mean((x/w > -1) & (x/w < edit.width) & (y/w > -1) & (y/w < edit.height)) < .98:
+    x, y, w = m @ np.stack([x, y, np.ones_like(x)]).astype(float)
+    if np.mean((x/w > -1) & (x/w < full[0]) & (y/w > -1) & (y/w < full[1])) < .98:
         raise NotComparable("cut_off", "Part of the product is outside the edited image")
+    moved = not np.array_equal(m, np.eye(3))
+    drawn = np.uint8(np.clip(carry(solid, m, full, scale), 0, 255)+.5) if moved else solid
+    placed = np.clip(carry(alpha, m, full, scale), 0, 1) if moved else alpha
+    if settings:  # Set the original into the edit's own scene first, because JPEG blends neighbours.
+        scene = np.uint8(drawn*placed[..., None]+e[..., :3]*(1-placed[..., None])+.5)
+        drawn = np.asarray(same_export(Image.fromarray(scene), settings))
+    # Compare at the smaller of the two sizes, and never above WORK_SIDE. Enlarging would invent detail.
+    factor = min(1/scale if scale > 1.03 else 1, WORK_SIDE/max(full), 1)
+    size = tuple(max(1, round(v*factor)) for v in full)
+    drawn = Image.fromarray(drawn)
+    if size != full:
+        edit, drawn = (im.resize(size, Image.Resampling.LANCZOS) for im in (edit, drawn))
+        placed = np.asarray(Image.fromarray(placed).resize(size, Image.Resampling.BILINEAR))
     # Edge pixels mix product and background, so the outermost pixels cannot be judged.
     mask = binary_erosion(placed > .98, np.ones((3, 3)))
     if not mask.any():
         raise NotComparable("too_thin", "The product is too thin or small to check in this image")
-    moved = not np.array_equal(found.matrix, np.eye(3))
-    drawn = np.clip(carry(solid, found.matrix, edit.size, scale), 0, 255) if moved else np.float32(solid)
+    e, drawn = np.asarray(edit), np.asarray(drawn)
     burnt = (e[..., :3].min(axis=2) >= 250) & (drawn.min(axis=2) < 235) & mask
     if burnt.sum() > .1*mask.sum():
         raise NotComparable("overexposed", "Part of the product is too bright to see")
-    return drawn/255, edit, mask, moved, position, zoom, placed, bool(a[..., 3].min() >= 250)
+    # Keep the product and a margin. The rest of a large photograph only costs memory.
+    y, x = np.nonzero(placed > .02)
+    corner = max(0, x.min()-12), max(0, y.min()-12)
+    crop = (*corner, min(size[0], x.max()+13), min(size[1], y.max()+13))
+    cut = np.s_[crop[1]:crop[3], crop[0]:crop[2]]
+    return dict(drawn=np.float32(drawn[cut])/255, edit=edit.crop(crop), mask=mask[cut], placed=placed[cut],
+                moved=moved, exported=bool(settings), position=position, zoom=np.divide(full, size), corner=corner,
+                opaque=bool(a[..., 3].min() >= 250))
 
 
 def compare(reference, candidate, mask_path=None, align=True):
     """Compare one pair. With align=False, sizes and positions must already match, as in the browser."""
-    ref, edit = load(reference), load(candidate)
-    region = load(mask_path).convert("L") if mask_path else ref.getchannel("A")
+    limit = LARGEST if align else 2_000_000
+    ref, edit = load(reference, limit), load(candidate, limit)
+    region = load(mask_path, limit).convert("L") if mask_path else ref.getchannel("A")
     if region.size != ref.size:
         raise ValueError("The mask and original have different dimensions")
     if ref.size != edit.size and not align:
@@ -123,15 +171,17 @@ def compare(reference, candidate, mask_path=None, align=True):
         raise ValueError("Provide a white-on-black mask or transparent reference cutout")
     if np.any(np.asarray(ref)[..., 3][mask] < 128):
         raise ValueError("Mask covers transparent reference pixels")
-    position, moved, zoom = None, False, None
+    p, moved = {}, False
     if align:
-        a, edit, mask, moved, position, zoom, placed, opaque = prepare(ref, edit, region)
+        p = prepare(ref, edit, region, export_settings(candidate))
+        a, edit, mask, moved = p["drawn"], p["edit"], p["mask"], p["moved"]
     else:
         a = np.asarray(ref.convert("RGB"), dtype=float)/255
     b = np.asarray(edit.convert("RGB"), dtype=float)/255
     missing = (np.asarray(edit)[..., 3] < 128) & mask
-    if moved:  # Redrawing softens the original slightly. Soften both, so sharpness is not read as change.
+    if moved or p.get("exported"):  # Soften both, so redrawing and compression noise are not read as change.
         a, b = (gaussian_filter(v, (SOFTEN, SOFTEN, 0)) for v in (a, b))
+    shift = colour_shift(a, b, mask & ~missing, lab) if align else None
     b[missing] = 0
     delta = np.linalg.norm(lab(a) - lab(b), axis=2)
     changed = ((delta >= 10) & mask) | missing
@@ -144,32 +194,37 @@ def compare(reference, candidate, mask_path=None, align=True):
     if count:
         row, col = find_objects(groups, max_label=count)[sizes.argmax()]
         box = [col.start, row.start, col.stop, row.stop]
+    smallest = max(6, 1.5e-4*area) if align else 16
     if fraction >= .15 or score < .75:
         verdict = "FAIL"
-    elif fraction >= .005 or score < .97 or missing.any() or (count and sizes.max() >= 16):
+    elif fraction >= .005 or score < .97 or missing.any() or (count and sizes.max() >= smallest):
         verdict = "REVIEW"
     else:
         verdict = "PASS"
-    gap = None
+    gap, measured = None, verdict != "PASS"
     if align:
-        gap, _, gap_box = open_outline(lab(np.asarray(edit.convert("RGB"), dtype=float)/255), placed, lab(a) if opaque else None)
+        gap, _, gap_box = open_outline(lab(np.asarray(edit.convert("RGB"), dtype=float)/255), p["placed"], lab(a) if p["opaque"] else None)
         if gap < max(6, .025*np.sqrt(area)):
             gap_box = None
         elif verdict == "PASS":
             verdict, box = "REVIEW", gap_box
+        shifted = shift is not None and shift["difference"] >= NOTICEABLE
+        if shifted and verdict == "PASS":
+            verdict = "REVIEW"
     raw_verdict = verdict
     offset = alignment(ref, edit) if verdict != "PASS" and not align else None
     if offset:
         verdict = "REVIEW"
     result, reasons = interpret(raw_verdict, offset, missing.any())
-    if align and gap_box:
-        reasons = [r for r in reasons if raw_verdict == "FAIL" or fraction >= .005 or score < .97 or r != "difference"]+["outline_unclear"]
+    if align and raw_verdict != "PASS":
+        reasons = (reasons if measured else [])+["outline_unclear"]*bool(gap_box)+["colour_shift"]*shifted
     shown = box
     if box and align:  # Report the place in the delivered file, even if it was compared at a smaller size.
-        box = [round(float(v)) for v in np.multiply(box, [*zoom, *zoom])]
+        box = [round(float(v)) for v in np.multiply(np.add(box, [*p["corner"]]*2), [*p["zoom"]]*2)]
     metrics = dict(result=result, reasons=reasons, raw_verdict=raw_verdict, shift_xy=offset, verdict=verdict, mean_delta_e=round(float(delta[mask].mean()), 4),
                    masked_ssim=round(score, 6), changed_pct=round(float(fraction)*100, 4),
-                   lost_alpha_pixels=int(missing.sum()), largest_change_xyxy=box, position=position, outline_gap_px=gap)
+                   lost_alpha_pixels=int(missing.sum()), largest_change_xyxy=box, position=p.get("position"),
+                   outline_gap_px=gap, colour_shift=shift)
     heat = np.zeros_like(a)
     heat[mask] = [.15, .24, .3]
     strength = np.clip(delta/40, 0, 1)
@@ -178,6 +233,12 @@ def compare(reference, candidate, mask_path=None, align=True):
     overlay = Image.fromarray(np.uint8(heat*255))
     if shown:
         ImageDraw.Draw(overlay).rectangle([*shown[:2], shown[2]-1, shown[3]-1], outline="white")
+    if align:  # Put the change map back in its place in the delivered image.
+        edit = load(candidate)
+        width, height = (max(1, round(v/z)) for v, z in zip(edit.size, p["zoom"]))
+        whole = Image.new("RGB", (width, height))
+        whole.paste(overlay, p["corner"])
+        overlay = whole
     return metrics, (ref, edit, overlay)
 
 
@@ -229,6 +290,7 @@ b{float:right;padding:6px 12px;border-radius:6px;font-size:13px}
 section{display:grid;grid-template-columns:repeat(3,1fr);gap:2%;margin:18px 0}
 figure{margin:0;text-align:center;font-size:13px;color:#44616c}
 img{width:100%;display:block;background:#eef3f4;border-radius:10px;margin-bottom:6px}
+i{display:inline-block;width:22px;height:22px;border-radius:5px;border:1px solid #ccd5d3;vertical-align:middle;margin-right:4px}
 h2{overflow-wrap:anywhere;font-size:21px}footer{font-size:14px}
 @media print{body{background:white}header{background:white;color:black}small{color:black}}
 """
@@ -323,7 +385,12 @@ def audit(cases, root, out, synthetic=False):
         action = {"NO CHANGE FOUND": "These checks found no product change. Include it in spot checks.",
                   "REVIEW": "Inspect the highlighted area against the original.",
                   "INCONCLUSIVE": "Review by hand."}[outcome]
-        if "outline_unclear" in reasons:
+        if "colour_shift" in reasons:
+            c = result["colour_shift"]
+            swatches = "".join(f'<i style="background:{c[k]}"></i>' for k in ("before", "after"))
+            action = (f"{swatches} The typical colour of one area ({c['share_of_product']:.0%} of the product) shifted from "
+                      f"{c['before']} to {c['after']}. No permitted exposure or white balance explains it. Check the metal and stones.")
+        elif "outline_unclear" in reasons:
             action = ("Part of the product outline has no visible edge. Something may have been added or reshaped, "
                       "or the background may match the product.")
         elif "large_difference" in reasons:
@@ -337,7 +404,7 @@ def audit(cases, root, out, synthetic=False):
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Product fidelity audit</title><style>{STYLE}</style>
-    <header><small>GENMEDIABENCH / 0.11</small><h1>Product fidelity audit</h1>
+    <header><small>GENMEDIABENCH / 0.12</small><h1>Product fidelity audit</h1>
     <p>{source} · {len(rows)} pairs</p><strong>{summary}</strong>
     <p>Not checked: {"; ".join(NOT_CHECKED)}.</p></header>
     {''.join(cards)}<footer>Orange indicates colour change. Pink marks lost opacity.

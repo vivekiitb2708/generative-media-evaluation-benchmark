@@ -23,7 +23,7 @@ The demo draws geometric fixtures locally. These are test cases, not measured ac
 
 ## Run your own batch
 
-Use trusted, single-frame sRGB files up to 2 megapixels. Match crop, size, angle and product position. Export the original as a transparent PNG or supply a grayscale mask with white product pixels on black. The mask follows the original, so missing areas remain visible to the check. Use one entry per comparison and a unique SKU or edit ID.
+Use trusted, single-frame files up to 50 megapixels. Embedded colour profiles are applied. Images with a side above 2,000 pixels are compared at that size, so marks only a few pixels wide in a large file can be lost. Keep the camera angle the same. Export the original as a transparent PNG or supply a grayscale mask with white product pixels on black. The mask follows the original, so missing areas remain visible to the check. Use one entry per comparison and a unique SKU or edit ID.
 
 ```json
 [
@@ -54,12 +54,15 @@ To compare a report with independent labels, run `gmb-validate runs/batch01/audi
 
 - Reference alpha or mask intensity ≥128 selects the region. Opaque references require a supplied mask. The program does no automatic segmentation or ICC conversion.
 - Before comparing, matching details locate the product and the original is redrawn at that position. `position` in the JSON gives the turn, scale, largest movement and share of detail recognised. A turn above 20 degrees, a stretched view, or less than 55% recognised detail gives INCONCLUSIVE.
+- When the edit is a JPEG, the original is saved with the same settings before comparing, so normal compression cancels out. This works only on the delivered JPEG itself, not on a JPEG later saved as PNG.
+- The product is split into up to five colour areas. A `colour_shift` flag means one area differs by CIEDE2000 1.3 or more after the most forgiving permitted correction: 8% exposure, 3% white balance per channel and a gentle slope in lighting. `colour_shift` in the JSON gives the colours before and after.
+- If the original has a colour profile and the edit has lost it, the colours really do display differently and may be flagged.
 - The outline is checked for places with no visible edge, which suggests an added or reshaped part. A background close to the product colour can cause the same flag.
 - ΔE76 is Euclidean distance in D65 Lab. A pixel counts as changed at ΔE76 ≥10 or if candidate alpha falls below 128. Lost pixels use black for the numerical colour and structure calculations.
 - Masked SSIM averages luminance similarity within the product using 7×7 uniform windows, population moments, and constants 0.01² and 0.03². Mask normalization excludes background neighbours.
-- These limits set the older `verdict`. **Fail** if at least 15% changed or SSIM falls below 0.75. **Review** otherwise if at least 0.5% changed, SSIM falls below 0.97, any opacity is lost, or an eight-connected change spans at least 16 pixels. Remaining pairs **pass**. Decisions use unrounded numbers.
+- These limits set the older `verdict`. **Fail** if at least 15% changed or SSIM falls below 0.75. **Review** otherwise if at least 0.5% changed, SSIM falls below 0.97, any opacity is lost, or an eight-connected change spans at least 0.015% of the product area and never fewer than 6 pixels. The browser uses a fixed 16 pixels. Remaining pairs **pass**. Decisions use unrounded numbers.
 - The white rectangle encloses the largest changed cluster. JSON coordinates are left, top, right, bottom with exclusive right and bottom. Coordinates refer to the edited file. A cluster can indicate a missing component or a reflection. The algorithm does not identify or count stones.
-- Check flags manually. Small defects, separate objects beside the product, subtle hue shifts and partial transparency may escape detection. Lighting and compression can cause false alarms. These are provisional thresholds, unsuitable for automatic publication decisions.
+- Check flags manually. Small defects, separate objects beside the product, colour changes within the permitted range and partial transparency may escape detection. Lighting can cause false alarms. These are provisional thresholds, unsuitable for automatic publication decisions.
 
 ## First pilot
 

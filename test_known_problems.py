@@ -39,7 +39,6 @@ class KnownProblems(unittest.TestCase):
                                "-o", str(self.root/out)], capture_output=True).returncode
         return code, self.root/out
 
-    @unittest.expectedFailure
     def test_metal_tint_is_not_a_pass(self):
         tint = np.uint8(np.asarray(self.edit)*[1, .95, .90])
         self.assertNotEqual(self.verdict(Image.fromarray(tint))["verdict"], "PASS")
@@ -54,7 +53,6 @@ class KnownProblems(unittest.TestCase):
         scene.save(self.root/"scene.png")
         self.assertEqual(compare(self.root/"soft.png", self.root/"scene.png")[0]["verdict"], "PASS")
 
-    @unittest.expectedFailure
     def test_ordinary_jpeg_export_passes(self):
         result = self.verdict(self.edit, "edit.jpg", quality=95, subsampling=2)
         self.assertEqual(result["verdict"], "PASS")
@@ -71,7 +69,6 @@ class KnownProblems(unittest.TestCase):
         added.paste("#d01040", (2, 2, 25, 41))
         self.assertNotEqual(self.verdict(added)["verdict"], "PASS")
 
-    @unittest.expectedFailure
     def test_four_megapixel_images_are_accepted(self):
         with Image.open(self.master) as im:
             big = im.resize((2000, 2000))
