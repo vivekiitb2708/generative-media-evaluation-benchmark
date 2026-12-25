@@ -216,7 +216,8 @@ function setupCatalogue(){
    line('Orange shows change, pink shows lost opacity. White in the mask identifies the area checked.',60,1536,21)
    line('Not checked: '+NOT_CHECKED.slice(0,2).join('; ')+';',60,1572,21)
    line(NOT_CHECKED.slice(2).join('; ')+'.',60,1600,21)
-   line('Confidential   /   Includes image previews',60,1640,20)
+   line('Checked with the browser rules from version 0.10. A person should review every image.',60,1634,20)
+   line('Confidential   /   Includes image previews',60,1662,18)
    line((i/3+1)+' / '+Math.ceil(rows.length/3),1010,1640,20)
    pages.push(Uint8Array.from(atob(sheet.toDataURL('image/jpeg',.91).split(',')[1]),c=>c.charCodeAt(0)))
   }

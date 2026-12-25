@@ -13,7 +13,7 @@ from PIL import Image, ImageCms, ImageDraw, ImageOps, JpegImagePlugin, Unidentif
 from scipy.ndimage import binary_erosion, find_objects, gaussian_filter, label, uniform_filter
 
 from alignment import CannotAlign as NotComparable, align as locate, carry, open_outline
-from tone import NOTICEABLE, colour_shift
+from tone import BORDERLINE, NOTICEABLE, colour_shift
 
 
 # CHANGED is reserved until a check can tell a product change from lighting or export.
@@ -208,7 +208,8 @@ def compare(reference, candidate, mask_path=None, align=True):
             gap_box = None
         elif verdict == "PASS":
             verdict, box = "REVIEW", gap_box
-        shifted = shift is not None and shift["difference"] >= NOTICEABLE
+        shifted = shift is not None and shift["difference"] >= BORDERLINE
+        colour_reason = "colour_shift" if shifted and shift["difference"] >= NOTICEABLE else "colour_borderline"
         if shifted and verdict == "PASS":
             verdict = "REVIEW"
     raw_verdict = verdict
@@ -217,7 +218,7 @@ def compare(reference, candidate, mask_path=None, align=True):
         verdict = "REVIEW"
     result, reasons = interpret(raw_verdict, offset, missing.any())
     if align and raw_verdict != "PASS":
-        reasons = (reasons if measured else [])+["outline_unclear"]*bool(gap_box)+["colour_shift"]*shifted
+        reasons = (reasons if measured else [])+["outline_unclear"]*bool(gap_box)+[colour_reason]*shifted
     shown = box
     if box and align:  # Report the place in the delivered file, even if it was compared at a smaller size.
         box = [round(float(v)) for v in np.multiply(np.add(box, [*p["corner"]]*2), [*p["zoom"]]*2)]
@@ -390,6 +391,10 @@ def audit(cases, root, out, synthetic=False):
             swatches = "".join(f'<i style="background:{c[k]}"></i>' for k in ("before", "after"))
             action = (f"{swatches} The typical colour of one area ({c['share_of_product']:.0%} of the product) shifted from "
                       f"{c['before']} to {c['after']}. No permitted exposure or white balance explains it. Check the metal and stones.")
+        elif "colour_borderline" in reasons:
+            c = result["colour_shift"]
+            action = (f"Borderline colour: one area went from {c['before']} to {c['after']}, close to the limit of what 8% exposure "
+                      "and 3% white balance can explain. A person should decide.")
         elif "outline_unclear" in reasons:
             action = ("Part of the product outline has no visible edge. Something may have been added or reshaped, "
                       "or the background may match the product.")
