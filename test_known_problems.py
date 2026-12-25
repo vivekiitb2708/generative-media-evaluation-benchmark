@@ -45,6 +45,17 @@ class KnownProblems(unittest.TestCase):
         self.assertNotEqual(self.verdict(Image.fromarray(tint))["verdict"], "PASS")
 
     @unittest.expectedFailure
+    def test_soft_cutout_edge_on_new_background_passes(self):
+        """Found by the benchmark: the new background shows through half-transparent edge pixels."""
+        with Image.open(self.master) as im:
+            soft = im.resize((480, 480), Image.Resampling.LANCZOS)
+        soft.save(self.root/"soft.png")
+        scene = Image.new("RGB", soft.size, "#f4f4f4")
+        scene.paste(soft, mask=soft.getchannel("A"))
+        scene.save(self.root/"scene.png")
+        self.assertEqual(compare(self.root/"soft.png", self.root/"scene.png")[0]["verdict"], "PASS")
+
+    @unittest.expectedFailure
     def test_ordinary_jpeg_export_passes(self):
         result = self.verdict(self.edit, "edit.jpg", quality=95, subsampling=2)
         self.assertEqual(result["verdict"], "PASS")
