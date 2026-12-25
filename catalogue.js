@@ -193,7 +193,7 @@ function setupCatalogue(){
   for(let i=0;i<rows.length;i+=3){
    g.fillStyle='#ffffff';g.fillRect(0,0,1190,1684)
    g.fillStyle='#103e35';g.fillRect(0,0,1190,215)
-   line('GENMEDIABENCH    /    FIDELITY     0.7                                     '+date,60,55,21,'#bcead6')
+   line('GENMEDIABENCH    /    FIDELITY     0.9                                     '+date,60,55,21,'#bcead6')
    line(title,60,122,46,'white');line(summary(rows),60,178,24,'white')
    rows.slice(i,i+3).forEach((row,k)=>{
     const y=280+k*420

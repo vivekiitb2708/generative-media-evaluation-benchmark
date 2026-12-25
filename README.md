@@ -33,7 +33,12 @@ Download the repository, extract it, then open **index.html** with **catalogue.j
 - **Reports** — export before changing inputs, restarting or closing the tab. PDF pages contain previews and rasterized text. JSON preserves metrics and review notes without embedding photos. Neither format is anonymized.
 - **Validation** — before viewing flags, have an independent reviewer record a JSON object mapping each SKU stem to "ok" or "defect". Run `python validate_batch.py batch.json labels.json` with the saved batch and those labels. REVIEW and FAIL both count as flags. Errors reduce coverage and are excluded from recall and false alarm rates. Undefined rates are null. The bundled demo-labels.json is only for the synthetic web sample. No commercial accuracy is established.
 
-Run `python -m unittest -v` and `node test_catalogue.cjs` for the regression suites. Use Node 20+ and FFmpeg for full coverage.
+Run every regression suite with one command. It needs Node 20+ and FFmpeg, and stops if either is missing. Eight tests are expected to fail because they record [known limitations](KNOWN_LIMITATIONS.md).
+
+```bash
+python -m pip install . -c constraints-test.txt
+python run_tests.py
+```
 
 ## Single-image review
 
@@ -107,6 +112,10 @@ A lower difference indicates closer alignment. A rail hit can occur without clip
 - **Formats.** Use opaque RGB stills, short clips with a single video stream and PCM16 WAV. Images use stored orientation and RGB conversion. Video ignores audio and rotation metadata. Audio runs separately.
 - **Resources.** Use trusted local manifests and small files. Clips decode fully into memory as floating-point arrays. A 10-second 1080p clip at 30 fps takes about 15 GB per RGB array before intermediates.
 - **Reproducibility.** CI checks the included lossless fixtures. Decoder and color conversion differences may affect other formats.
+
+## Licence
+
+The code is available under the [Apache License 2.0](LICENSE). Third-party models, runtimes and photographs keep their own terms. See [NOTICE](NOTICE).
 
 ## Project
 

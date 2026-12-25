@@ -1,0 +1,5 @@
+# Exact versions used for the recorded test results. Python 3.10 to 3.13.
+# Use: python -m pip install . -c constraints-test.txt
+numpy==2.2.6
+Pillow==11.3.0
+scipy==1.15.3
