@@ -13,6 +13,27 @@ from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
 from scipy.ndimage import find_objects, label, uniform_filter
 
 
+# CHANGED is reserved. Without alignment, a large difference may only mean the product moved.
+RESULTS = ("NO CHANGE FOUND", "REVIEW", "CHANGED", "INCONCLUSIVE", "ERROR")
+NOT_CHECKED = ["slight overall colour shifts, such as a metal tint",
+               "objects added outside the checked area",
+               "small marks and details below the change limits",
+               "whether the camera angle matches"]
+
+
+class NotComparable(ValueError):
+    """The pair was read, but a comparison would not mean anything."""
+
+
+def interpret(raw_verdict, shift, lost):
+    """Turn threshold decisions into a result and reasons that claim no more than was measured."""
+    if shift:
+        return "INCONCLUSIVE", ["possible_shift"]
+    if raw_verdict == "PASS":
+        return "NO CHANGE FOUND", []
+    return "REVIEW", ["large_difference" if raw_verdict == "FAIL" else "difference"] + ["lost_opacity"]*bool(lost)
+
+
 def lab(rgb):
     """D65 sRGB [0,1] to CIELAB."""
     linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
@@ -62,8 +83,10 @@ def alignment(ref, edit):
 def compare(reference, candidate, mask_path=None):
     ref, edit = load(reference), load(candidate)
     region = load(mask_path).convert("L") if mask_path else ref.getchannel("A")
-    if ref.size != edit.size or region.size != ref.size:
-        raise ValueError("Align images and mask to the same dimensions")
+    if ref.size != edit.size:
+        raise NotComparable("The original and edit have different dimensions")
+    if region.size != ref.size:
+        raise ValueError("The mask and original have different dimensions")
     mask = np.asarray(region) >= 128
     if not mask.any() or (mask.all() and not mask_path):
         raise ValueError("Provide a white-on-black mask or transparent reference cutout")
@@ -93,7 +116,8 @@ def compare(reference, candidate, mask_path=None):
     offset = alignment(ref, edit) if verdict != "PASS" else None
     if offset:
         verdict = "REVIEW"
-    metrics = dict(raw_verdict=raw_verdict, shift_xy=offset, verdict=verdict, mean_delta_e=round(float(delta[mask].mean()), 4),
+    result, reasons = interpret(raw_verdict, offset, missing.any())
+    metrics = dict(result=result, reasons=reasons, raw_verdict=raw_verdict, shift_xy=offset, verdict=verdict, mean_delta_e=round(float(delta[mask].mean()), 4),
                    masked_ssim=round(score, 6), changed_pct=round(float(fraction)*100, 4),
                    lost_alpha_pixels=int(missing.sum()), largest_change_xyxy=box)
     heat = np.zeros_like(a)
@@ -151,7 +175,7 @@ header{background:#10373e;color:white}small{color:#8bdfca;letter-spacing:2px}
 h1,h2,p{margin:6px 0}h1{font:normal clamp(32px,6vw,55px) Georgia}
 article{background:white;border:1px solid #dee5e4}
 b{float:right;padding:6px 12px;border-radius:6px;font-size:13px}
-.PASS{background:#cdf5df}.FAIL{background:#ffd8d5}.REVIEW{background:#ffe5ac}.ERROR{background:#dfe4e6}
+.NO-CHANGE-FOUND{background:#cdf5df}.CHANGED{background:#ffd8d5}.INCONCLUSIVE{background:#e2dcf5}.REVIEW{background:#ffe5ac}.ERROR{background:#dfe4e6}
 section{display:grid;grid-template-columns:repeat(3,1fr);gap:2%;margin:18px 0}
 figure{margin:0;text-align:center;font-size:13px;color:#44616c}
 img{width:100%;display:block;background:#eef3f4;border-radius:10px;margin-bottom:6px}
@@ -196,17 +220,23 @@ def reason(error, case):
         return "File not found: " + (names[0] if names else "check the manifest")
     if isinstance(error, UnidentifiedImageError):
         return "A file is not a readable image"
-    if type(error) is ValueError:
+    if type(error) in (ValueError, NotComparable):
         return str(error)
     return f"This pair could not be read or compared ({type(error).__name__})"
 
 
 def exit_code(rows):
-    """0: every pair passed. 1: something was flagged. 2: nothing flagged, but a pair was not checked."""
-    verdicts = {row["verdict"] for row in rows}
-    if verdicts & {"REVIEW", "FAIL"}:
+    """0: no change found in any pair. 1: something was flagged. 2: nothing flagged, but a pair has no answer."""
+    results = {row["result"] for row in rows}
+    if results & {"REVIEW", "CHANGED"}:
         return 1
-    return 0 if verdicts == {"PASS"} else 2
+    return 0 if results == {"NO CHANGE FOUND"} else 2
+
+
+def count(rows):
+    """Summarise results. CHANGED is left out while no check can support it."""
+    totals = [(name, sum(row["result"] == name for row in rows)) for name in RESULTS]
+    return " · ".join(f"{total} {name.lower()}" for name, total in totals if total or name != "CHANGED")
 
 
 def audit(cases, root, out, synthetic=False):
@@ -221,31 +251,34 @@ def audit(cases, root, out, synthetic=False):
                                      root/case["mask"] if "mask" in case else None)
         except Exception as error:  # One unreadable pair must never hide the others.
             message = reason(error, case)
-            rows.append({"id": name, "verdict": "ERROR", "error": message})
-            cards.append(f"""<article><b class="ERROR">ERROR</b><h2>{escape(name)}</h2>
+            outcome = "INCONCLUSIVE" if isinstance(error, NotComparable) else "ERROR"
+            rows.append({"id": name, "result": outcome,
+                         "reasons": ["different_size" if outcome == "INCONCLUSIVE" else "unreadable"],
+                         "verdict": "ERROR", "error": message})
+            cards.append(f"""<article><b class="{outcome}">{outcome}</b><h2>{escape(name)}</h2>
         <p><strong>Not checked.</strong> {escape(message)}. Fix the pair and run it again.</p></article>""")
             continue
         rows.append({"id": name, **result})
         figures = "".join(preview(im, title) for im, title in
                           zip(images, ["Original", "Edit", "Change map"]))
-        verdict = result["verdict"]
-        action = {"PASS": "No threshold exceeded. Include in spot checks.",
+        outcome, reasons = result["result"], result["reasons"]
+        action = {"NO CHANGE FOUND": "These checks found no product change. Include it in spot checks.",
                   "REVIEW": "Inspect the highlighted area against the original.",
-                  "FAIL": "Hold for review. Check alignment and request a correction if needed."}
-        if result["shift_xy"]:
-            action["REVIEW"] = "Possible one-pixel shift. Realign and rerun before judging the product."
-        cards.append(f"""<article><b class="{verdict}">{verdict}</b><h2>{escape(name)}</h2>
+                  "INCONCLUSIVE": "Possible one-pixel shift. Realign and rerun, or review by hand."}[outcome]
+        if "large_difference" in reasons:
+            action = "Large difference. The product may have changed, or only moved or been resized. Hold and compare by hand."
+        cards.append(f"""<article><b class="{outcome.replace(' ', '-')}">{outcome}</b><h2>{escape(name)}</h2>
         <section>{figures}</section><strong>{result['changed_pct']:.2f}% changed</strong>
         &nbsp; · &nbsp; Mean ΔE76 {result['mean_delta_e']:.2f}
-        &nbsp; · &nbsp; SSIM {result['masked_ssim']:.4f}<p>{action[verdict]}</p></article>""")
+        &nbsp; · &nbsp; SSIM {result['masked_ssim']:.4f}<p>{action}</p></article>""")
     source = "Synthetic jewellery controls" if synthetic else "Local product comparisons"
-    summary = " · ".join(f"{sum(r['verdict']==v for r in rows)} {v.lower()}"
-                         for v in ("PASS", "REVIEW", "FAIL", "ERROR"))
+    summary = count(rows)
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Product fidelity audit</title><style>{STYLE}</style>
     <header><small>GENMEDIABENCH / 0.10</small><h1>Product fidelity audit</h1>
-    <p>{source} · {len(rows)} pairs</p><strong>{summary}</strong></header>
+    <p>{source} · {len(rows)} pairs</p><strong>{summary}</strong>
+    <p>Not checked: {"; ".join(NOT_CHECKED)}.</p></header>
     {''.join(cards)}<footer>Orange indicates colour change. Pink marks lost opacity.
     Black excludes background. The white box marks the largest connected change.
     Changed pixels have ΔE76 ≥ 10 or lost opacity. SSIM near 1 indicates similar structure.
@@ -254,7 +287,7 @@ def audit(cases, root, out, synthetic=False):
     out.mkdir(parents=True, exist_ok=False)
     (out/"audit.html").write_text(html, encoding="utf8")
     (out/"audit.json").write_text(json.dumps({"schema": "fidelity/1", "synthetic": synthetic,
-                                             "rows": rows}, indent=2)+"\n", encoding="utf8")
+                                             "not_checked": NOT_CHECKED, "rows": rows}, indent=2)+"\n", encoding="utf8")
     print(summary)
     return rows
 

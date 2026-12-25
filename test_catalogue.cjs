@@ -24,11 +24,11 @@ validate().catch(e=>{console.error(e);process.exitCode=1})
 
 const {reviewCounts,countReport}=require('./catalogue.js')
 const batch=[
- {verdict:'PASS',review:'Needs correction',key:'PRIVATE',note:'sensitive'},
- {verdict:'REVIEW',review:'Approved',images:['PRIVATE']},
- {verdict:'FAIL',review:'Escalate'},
- {verdict:'PASS',review:'Unchecked'},
- {verdict:'ERROR',review:'Not scored',error:'PRIVATE'}
+ {result:'NO CHANGE FOUND',review:'Needs correction',key:'PRIVATE',note:'sensitive'},
+ {result:'REVIEW',review:'Approved',images:['PRIVATE']},
+ {result:'INCONCLUSIVE',review:'Escalate'},
+ {result:'NO CHANGE FOUND',review:'Unchecked'},
+ {result:'ERROR',review:'Not scored',error:'PRIVATE'}
 ]
 const totals=reviewCounts(batch,false)
 assert.equal(totals.reviewed,3)
@@ -41,4 +41,10 @@ assert.doesNotMatch(countReport(totals),/PRIVATE|sensitive/)
 assert.match(countReport(reviewCounts(batch.slice(0,3),true)),/Synthetic demo .*Review complete/)
 assert.equal(reviewCounts([batch[4]],false).complete,false)
 assert.equal(reviewCounts([],false).complete,false)
-assert.throws(()=>reviewCounts([{verdict:'PASS',review:'unknown'}],false))
+assert.throws(()=>reviewCounts([{result:'NO CHANGE FOUND',review:'unknown'}],false))
+assert.throws(()=>reviewCounts([{result:'PASS',review:'Unchecked'}],false),/Unknown result/)
+const sizes=reviewCounts([{result:'INCONCLUSIVE',review:'Not scored'},{result:'REVIEW',review:'Approved'}],false)
+assert.equal(sizes.notScored,1)
+assert.equal(sizes.reviewed,1)
+assert.equal(sizes.complete,false)
+assert.doesNotMatch(countReport(sizes),/^CHANGED/m)

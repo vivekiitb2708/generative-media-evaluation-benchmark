@@ -15,9 +15,9 @@ Open `runs/sample/audit.html` in a browser. Use `audit.json` for downstream chec
 
 | Synthetic jewellery control | Changed area | Result |
 |---|---:|---|
-| Background replaced | 0% | Pass |
+| Background replaced | 0% | No change found |
 | One accent stone removed | 0.90% | Review |
-| Centre stone recoloured | 45.91% | Fail |
+| Centre stone recoloured | 45.91% | Review, large difference |
 
 The demo draws geometric fixtures locally. These are test cases, not measured accuracy on commercial photos.
 
@@ -36,11 +36,17 @@ Save as `pairs.json` beside the images. Run `gmb-fidelity --manifest pairs.json 
 
 ## Use it in a script
 
-| Exit code | Meaning |
-|---|---|
-| 0 | Every pair was checked and passed |
-| 1 | At least one pair is REVIEW or FAIL. Other pairs may be unchecked |
-| 2 | Nothing was flagged, but a pair was not checked or the batch could not run |
+| Result | Meaning | Exit code |
+|---|---|---|
+| NO CHANGE FOUND | Every check ran and stayed below its limit. The report lists what was not checked | 0 |
+| REVIEW | Something crossed a limit. "Large difference" means the product may have changed, or only moved | 1 |
+| CHANGED | Reserved. No current check can prove that a difference is a product change | 1 |
+| INCONCLUSIVE | The pair has different dimensions, or appears to have moved by one pixel | 2 |
+| ERROR | A file or mask could not be used | 2 |
+
+For a batch, 1 takes priority over 2, so a flagged batch may also contain pairs without an answer. Read the summary. A batch that cannot start returns 2.
+
+Read `result` and `reasons` in new scripts. The older `verdict` field keeps its PASS, REVIEW, FAIL and ERROR values.
 
 To compare a report with independent labels, run `gmb-validate runs/batch01/audit.json labels.json`. Labels map each pair ID to "ok" or "defect".
 
@@ -49,7 +55,7 @@ To compare a report with independent labels, run `gmb-validate runs/batch01/audi
 - Reference alpha or mask intensity ≥128 selects the region. Opaque references require a supplied mask. The program does no automatic segmentation, alignment or ICC conversion.
 - ΔE76 is Euclidean distance in D65 Lab. A pixel counts as changed at ΔE76 ≥10 or if candidate alpha falls below 128. Lost pixels use black for the numerical colour and structure calculations.
 - Masked SSIM averages luminance similarity within the product using 7×7 uniform windows, population moments, and constants 0.01² and 0.03². Mask normalization excludes background neighbours.
-- **Fail** if at least 15% changed or SSIM falls below 0.75. **Review** otherwise if at least 0.5% changed, SSIM falls below 0.97, any opacity is lost, or an eight-connected change spans at least 16 pixels. Remaining pairs **pass**. Decisions use unrounded numbers.
+- These limits set the older `verdict`. **Fail** if at least 15% changed or SSIM falls below 0.75. **Review** otherwise if at least 0.5% changed, SSIM falls below 0.97, any opacity is lost, or an eight-connected change spans at least 16 pixels. Remaining pairs **pass**. Decisions use unrounded numbers.
 - The white rectangle encloses the largest changed cluster. JSON coordinates are left, top, right, bottom with exclusive right and bottom. A cluster can indicate a missing component, a reflection or misalignment. The algorithm does not identify or count stones.
 - Check flags manually. Small defects, new objects outside the outline, subtle hue shifts and partial transparency may escape detection. Lighting and compression can cause false alarms. These are provisional thresholds, unsuitable for automatic publication decisions.
 

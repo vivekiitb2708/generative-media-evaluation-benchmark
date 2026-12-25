@@ -6,7 +6,9 @@ import argparse
 import json
 from pathlib import Path
 
+from fidelity import RESULTS
 
+OLD_NAMES = {"PASS": "NO CHANGE FOUND", "REVIEW": "REVIEW", "FAIL": "REVIEW", "ERROR": "ERROR"}
 KEYS = {"fidelity-batch/1": "key", "fidelity/1": "id"}
 
 
@@ -20,11 +22,12 @@ def score(report, labels):
         raise ValueError("Expected one independent label per unique report key")
     groups = {k: [] for k in ("detected", "missed", "false_alarm", "clear", "unscored")}
     for row in rows:
-        key, result = row[field], row["verdict"]
-        if result not in ("PASS", "FAIL", "REVIEW", "ERROR") or labels[key] not in ("ok", "defect"):
-            raise ValueError("Invalid verdict or label")
-        flag = result != "PASS"
-        if result == "ERROR":
+        key = row[field]
+        result = row["result"] if "result" in row else OLD_NAMES.get(row.get("verdict"))
+        if result not in RESULTS or labels[key] not in ("ok", "defect"):
+            raise ValueError("Invalid result or label")
+        flag = result != "NO CHANGE FOUND"
+        if result in ("INCONCLUSIVE", "ERROR"):
             category = "unscored"
         elif labels[key] == "defect":
             category = "detected" if flag else "missed"
@@ -39,6 +42,8 @@ def score(report, labels):
     return dict(synthetic=report.get("synthetic"), total=len(rows), cases=groups,
                 scored_recall=rate("detected", "missed"),
                 scored_false_alarm_rate=rate("false_alarm", "clear"),
+                inconclusive_rate=sum(r["result"] == "INCONCLUSIVE" for r in rows)/len(rows)
+                if all("result" in r for r in rows) else None,
                 coverage=1-len(groups["unscored"])/len(rows))
 
 

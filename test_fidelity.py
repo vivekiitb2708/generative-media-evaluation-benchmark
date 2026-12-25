@@ -47,7 +47,7 @@ class FidelityTests(unittest.TestCase):
 
     def test_wrong_size(self):
         Image.new("RGB", (10, 10)).save(self.root / "tiny.png")
-        with self.assertRaisesRegex(ValueError, "Align"):
+        with self.assertRaisesRegex(ValueError, "different dimensions"):
             compare(self.ref, self.root / "tiny.png")
 
     def test_lost_opacity(self):

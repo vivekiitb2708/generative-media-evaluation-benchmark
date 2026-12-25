@@ -2,19 +2,25 @@
 
 ## 0.10.0 · Unreleased
 
-Batches are safer to automate. The image checks, limits and PASS, REVIEW and FAIL decisions are unchanged.
+Batches are safer to automate. Results are clearer about what they do not know. The image checks and limits are unchanged.
 
 ### Breaking changes
 
 - `gmb-fidelity --manifest` now returns an exit code. Scripts that expected 0 after every finished run need updating.
 
-| Code | Meaning |
-|---|---|
-| 0 | Every pair was checked and passed |
-| 1 | At least one pair is REVIEW or FAIL. Other pairs may be unchecked, so read the summary |
-| 2 | Nothing was flagged, but at least one pair was not checked, or the batch could not run |
+| Result | Meaning | Exit code |
+|---|---|---|
+| NO CHANGE FOUND | Every check ran and stayed below its limit. The report lists what was not checked | 0 |
+| REVIEW | Something crossed a limit. "Large difference" means the product may have changed, or only moved | 1 |
+| CHANGED | Reserved. No current check can prove that a difference is a product change | 1 |
+| INCONCLUSIVE | The pair has different dimensions, or appears to have moved by one pixel | 2 |
+| ERROR | A file or mask could not be used | 2 |
 
-- `audit.json` can now contain rows with the verdict `ERROR`. They hold `id`, `verdict` and `error`, without measurements.
+For a batch, 1 takes priority over 2. A batch that cannot start returns 2.
+
+- `audit.json` can now contain rows with the verdict `ERROR`. They hold no measurements.
+- Reports, summaries and the browser show the new results instead of PASS, REVIEW and FAIL. The JSON `verdict` field keeps the old names.
+- `gmb-validate` treats INCONCLUSIVE as unscored, not as a flag.
 
 ### Fixed
 
@@ -24,6 +30,9 @@ Batches are safer to automate. The image checks, limits and PASS, REVIEW and FAI
 
 ### Added
 
+- `result` and `reasons` on every row, in the command line and the browser.
+- `not_checked` in JSON, and the same list in HTML and PDF reports.
+- `inconclusive_rate` in validation results.
 - `gmb-validate`, the installed command for `validate_batch.py`.
 
 `gmb-fidelity --demo` still exits with 0, because its defects are deliberate.

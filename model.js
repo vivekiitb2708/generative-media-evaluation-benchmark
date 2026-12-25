@@ -79,7 +79,7 @@ const productAI=(()=>{
  async function prepare(images,enabled){
   const [a,b,mask]=images
   if(!enabled||mask)return
-  if(a.width!==b.width||a.height!==b.height)throw Error('Align the pair before estimating a mask.')
+  if(a.width!==b.width||a.height!==b.height)throw notComparable('Inconclusive. The original and edit have different dimensions.')
   const data=pixels(a)
   for(let j=3;j<data.length;j+=4)if(data[j]<128)return
   const task=queue.then(()=>infer(a))
