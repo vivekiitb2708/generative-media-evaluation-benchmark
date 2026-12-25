@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## Fidelity 0.12 · Five-pair pilot
+## Fidelity 0.13 · Five-pair pilot
 
 Open **Batch audit → Sample batch** to review five synthetic jewellery comparisons. Look for a missing stone, a colour change, a background edit, an unchanged control and two missing stones. Inspect each mask before recording a decision.
 
@@ -12,7 +12,9 @@ An error needs a rerun. An escalation records a decision but still needs follow-
 
 ### How well does it work?
 
-On rendered test images, the command line caught 96% of product changes and flagged none of 96 harmless edits. These are drawings that we made ourselves, not client photos, so expect worse results on real work. The browser page does not line images up yet and flags most harmless edits. [See the benchmark and its limits](benchmark/README.md).
+It helps your team catch product changes before publishing. It does not replace a person's review.
+
+On rendered test images, the command line caught 99% of product changes and flagged 3% of harmless edits. It missed 18% of things added beside the product, mostly faint watermarks. These are drawings that we made ourselves, not client photos, so expect worse results on real work. The browser page still uses the version 0.10 checks and flags most harmless edits. [See the benchmark and its limits](benchmark/README.md).
 
 ### Jewellery audit
 
@@ -123,7 +125,7 @@ The code is available under the [Apache License 2.0](LICENSE). Third-party model
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.12.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.13.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
 
 ## Pilot setup
 

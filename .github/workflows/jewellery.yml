@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [jewellery_check.py, .github/workflows/jewellery.yml, fidelity.py, alignment.py, tone.py, product_masks.py]
+    paths: [jewellery_check.py, .github/workflows/jewellery.yml, fidelity.py, alignment.py, tone.py, surroundings.py, product_masks.py]
 permissions:
   contents: read
 jobs:

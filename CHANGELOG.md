@@ -1,6 +1,21 @@
 # Changelog
 
-## 0.12.0 · Unreleased
+## 0.13.0 · Unreleased
+
+The command line now looks for things added beside the product, such as a stone, another piece of jewellery, a prop, text or a watermark.
+
+### Changed results
+
+- Additions beside the product give REVIEW with the reason `object_beside`.
+- Borderline colour shifts, from 1.0 to 1.3 on the CIEDE2000 scale, give REVIEW with the reason `colour_borderline`. More permitted lighting changes are therefore sent to a person.
+
+### Added
+
+- `beside` and `busy_background` on each compared row, and orange boxes in the change map.
+- A second benchmark set for additions, shadows, reflections and backgrounds. Missed additions and false alarms are reported separately.
+- A notice on the browser page, and in its reports, that it still uses the 0.10 checks.
+
+## 0.12.0
 
 The command line now notices slight metal-colour changes, ignores ordinary JPEG compression and accepts large files. On rendered validation images, changes caught rose from 90% to 96% and false alarms fell from 8% to 0%. See `benchmark/README.md` for why this will not hold on photographs.
 

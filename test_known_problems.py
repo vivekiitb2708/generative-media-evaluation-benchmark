@@ -63,7 +63,6 @@ class KnownProblems(unittest.TestCase):
             moved.paste(ref, (1, 0), ref)
         self.assertEqual(self.verdict(moved)["verdict"], "PASS")
 
-    @unittest.expectedFailure
     def test_object_added_beside_product_is_reported(self):
         added = self.edit.copy()
         added.paste("#d01040", (2, 2, 25, 41))
@@ -106,6 +105,14 @@ class KnownProblems(unittest.TestCase):
             with self.subTest(report=report):
                 self.assertTrue(found, "version label not found")
                 self.assertEqual(set(found), {version})
+
+
+    @unittest.expectedFailure
+    def test_faint_watermark_on_marble_is_reported(self):
+        from benchmark.beside import build, pairs
+        row = next(r for r in pairs("development") if r["id"] == "R10-watermark")
+        files = build(row, self.root)
+        self.assertNotEqual(compare(files["original"], files["edit"])[0]["result"], "NO CHANGE FOUND")
 
 
 if __name__ == "__main__":

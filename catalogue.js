@@ -97,7 +97,7 @@ function reviewCounts(rows,synthetic){
 }
 function countReport(c){
  return [
-  'Fidelity 0.12 | '+c.source+' | '+(c.complete?'Review complete':'Incomplete review'),
+  'Fidelity 0.13 | '+c.source+' | '+(c.complete?'Review complete':'Incomplete review'),
   c.reviewed+' of '+c.total+' pairs reviewed',
   'Automated flags',...shownResults(c.flags).map(([k,v])=>k+' '+v),
   'Reviewer decisions',...Object.entries(c.decisions).map(([k,v])=>k+' '+v),
@@ -195,7 +195,7 @@ function setupCatalogue(){
   for(let i=0;i<rows.length;i+=3){
    g.fillStyle='#ffffff';g.fillRect(0,0,1190,1684)
    g.fillStyle='#103e35';g.fillRect(0,0,1190,215)
-   line('GENMEDIABENCH    /    FIDELITY     0.12                                    '+date,60,55,21,'#bcead6')
+   line('GENMEDIABENCH    /    FIDELITY     0.13                                    '+date,60,55,21,'#bcead6')
    line(title,60,122,46,'white');line(summary(rows),60,178,24,'white')
    rows.slice(i,i+3).forEach((row,k)=>{
     const y=280+k*420
