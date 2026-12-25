@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from fidelity import NOT_CHECKED, controls, compare, load
+from fidelity import controls, compare, load
 
 
 @unittest.skipUnless(shutil.which("node"), "Needs Node.js")
@@ -22,7 +22,7 @@ class WebTests(unittest.TestCase):
                 path = root / (name+".png")
                 (root/name).write_bytes(load(path).tobytes())
                 if name != "master":
-                    expected.append(compare(root/"master.png", path)[0])
+                    expected.append(compare(root/"master.png", path, align=False)[0])
             code = """
 const read=require("node:fs").readFileSync, assert=require("node:assert/strict")
 const a=read("master")
@@ -44,11 +44,14 @@ assert.equal(aligned.result,'INCONCLUSIVE')
 console.log(JSON.stringify({results,NOT_CHECKED}))
 """
             actual = json.loads(subprocess.check_output(["node", "-e", engine+code], cwd=root))
-            self.assertEqual(actual["NOT_CHECKED"], NOT_CHECKED)
+            self.assertTrue(any("line up" in item for item in actual["NOT_CHECKED"]))
             actual = actual["results"]
             self.assertEqual(len(actual), 3)
             for item, truth in zip(actual, expected):
                 for key, value in truth.items():
+                    if key in ("position", "outline_gap_px"):
+                        self.assertIsNone(value)  # The browser cannot align yet.
+                        continue
                     if isinstance(value, float):
                         self.assertAlmostEqual(item[key], value, places=4)
                     else:

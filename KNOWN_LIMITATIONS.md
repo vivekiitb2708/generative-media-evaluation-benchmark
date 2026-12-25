@@ -1,4 +1,4 @@
-# Known limitations of version 0.10
+# Known limitations of version 0.11
 
 Do not use NO CHANGE FOUND from this version as the only check before publishing or delivering an image. It has not been measured on real AI edits or client photos.
 
@@ -9,19 +9,20 @@ Each test in `test_known_problems.py` describes the behaviour we want and is exp
 | Problem | What happens today | Test |
 |---|---|---|
 | A metal-colour change can pass | Cutting green by 5% and blue by 10% gives NO CHANGE FOUND, with 0% changed | `test_metal_tint_is_not_a_pass` |
-| A new background can flag an unchanged product | The background shows through the soft edge of the cutout and gives REVIEW | `test_soft_cutout_edge_on_new_background_passes` |
 | Ordinary JPEG export is flagged | Quality 95 with 4:2:0 colour gives REVIEW | `test_ordinary_jpeg_export_passes` |
-| Small movement on a new background is not recognised | A one-pixel move gives REVIEW, large difference, with no shift warning | `test_one_pixel_move_on_new_background_is_recognised` |
 | Objects added beside the product are ignored | A new block outside the mask gives NO CHANGE FOUND | `test_object_added_beside_product_is_reported` |
 | Images above 2 megapixels are refused | A 2000 × 2000 image stops with an error | `test_four_megapixel_images_are_accepted` |
 
 ## Open problems without a test
 
 - **Image size changes sensitivity.** A changed cluster needs 16 pixels at any resolution, so a 3 × 3 mark on the 240-pixel demo ring passes.
-- **Half-pixel movement, small turns and resizing** can look like damage.
-- **New camera angles** cannot be compared or detected. Reports list this as not checked.
-- **CHANGED is never returned.** A moved product and a damaged one can look the same without alignment, so both give REVIEW.
-- **Repeating stones and symmetrical products** will be a risk for any automatic alignment. Version 0.10 has none, so this must be tested when it is added.
+- **New camera angles** cannot be compared. The command line gives INCONCLUSIVE for clear cases.
+- **CHANGED is never returned.** The checks cannot yet separate a product change from lighting or export effects, so all give REVIEW.
+- **Repeating stones.** Rings of identical stones are matched correctly when turned by 6 degrees. Turned by more than half the gap between stones, they may be matched one stone along. The position would then be wrong, although the picture looks the same.
+- **Outline checks need a visible edge.** White metal on a white background may be flagged although nothing changed.
+- **The outermost pixels are ignored,** because they mix product and background. Very thin chains may be refused.
+- **Small, faint marks** can be lost when the product was also moved and saved as JPEG. One of five real photos in an informal check showed this.
+- **The browser does not line images up.** It still compares positions as given and behaves like version 0.10.
 - **Lighting and metal colour** can look the same in a photo. The tool cannot tell which one changed.
 - **Two engines.** The rules exist in Python and JavaScript. These tests run the Python engine, except for the version-label test.
 - **Reflective metal and transparent stones** have not been evaluated on photographs. The benchmark includes partly hidden products and near-identical variants as drawings only.

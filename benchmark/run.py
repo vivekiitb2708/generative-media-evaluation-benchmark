@@ -77,7 +77,7 @@ def main():
     report = dict(schema="benchmark/1", data="Rendered illustrations, not photographs or real AI edits",
                   split=args.split, opened_because=args.open_locked_test, manifest_sha256=MANIFEST_SHA256,
                   drawing_sha256=code_hash(),
-                  versions={k: version(k) for k in ("genmediabench", "numpy", "Pillow", "scipy")}
+                  versions={k: version(k) for k in ("genmediabench", "numpy", "opencv-python-headless", "Pillow", "scipy")}
                   | dict(python=platform.python_version(), system=platform.system()),
                   limits=limits, methods={k: dict(summarise(v), peak_memory_mb=memory[k]) for k, v in rows.items()},
                   answers={k: {r["id"]: r["answer"] for r in v} for k, v in rows.items()})

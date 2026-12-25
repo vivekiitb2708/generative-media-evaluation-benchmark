@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 
+import numpy as np
 from PIL import Image
 
 from fidelity import NOT_CHECKED, controls, exit_code
@@ -87,21 +88,32 @@ class BatchSafety(unittest.TestCase):
         self.assertEqual(done.returncode, 2)
         self.assertEqual((self.root/"out"/"audit.json").read_bytes(), before)
 
-    def test_different_sizes_are_inconclusive(self):
+    def test_a_resized_edit_is_checked(self):
         with Image.open(self.root/"background.png") as im:
             im.resize((200, 200)).save(self.root/"small.png")
         done, report = self.run_batch([self.pair("a", "small.png"), self.pair("b")])
+        self.assertEqual(done.returncode, 0)
+        self.assertEqual(report["rows"][0]["result"], "NO CHANGE FOUND")
+        self.assertAlmostEqual(report["rows"][0]["position"]["scale"], 200/240, places=2)
+
+    def test_another_product_is_inconclusive_and_shown(self):
+        noise = np.random.default_rng(1).integers(0, 256, (240, 240, 3), dtype="uint8")
+        Image.fromarray(noise).save(self.root/"other.png")
+        done, report = self.run_batch([self.pair("a", "other.png")])
         self.assertEqual(done.returncode, 2)
         self.assertEqual(report["rows"][0]["result"], "INCONCLUSIVE")
-        self.assertEqual(report["rows"][0]["reasons"], ["different_size"])
+        self.assertIn(report["rows"][0]["reasons"][0], ("not_found", "too_different"))
         self.assertIn("1 inconclusive", done.stdout)
+        page = (self.root/"out"/"audit.html").read_text(encoding="utf8")
+        self.assertEqual(page.count("data:image/png"), 2)
+        self.assertIn("Compare this pair by hand", page)
 
     def test_mask_of_another_size_is_an_error(self):
         Image.new("L", (9, 9), 255).save(self.root/"tiny.png")
         _, report = self.run_batch([self.pair("a", mask="tiny.png")])
         self.assertEqual(report["rows"][0]["result"], "ERROR")
 
-    def test_whole_frame_shift_is_inconclusive(self):
+    def test_whole_frame_shift_is_followed(self):
         with Image.open(self.root/"background.png") as im:
             moved = im.copy()
             moved.paste(im, (1, 0))
@@ -109,20 +121,18 @@ class BatchSafety(unittest.TestCase):
         moved.save(self.root/"moved.png")
         done, report = self.run_batch([dict(id="a", reference="background.png",
                                             candidate="moved.png", mask="all.png")])
-        self.assertEqual(report["rows"][0]["result"], "INCONCLUSIVE")
-        self.assertEqual(report["rows"][0]["verdict"], "REVIEW")
-        self.assertEqual(done.returncode, 2)
+        self.assertEqual(report["rows"][0]["result"], "NO CHANGE FOUND")
+        self.assertEqual(report["rows"][0]["position"]["largest_move_px"], 1)
+        self.assertEqual(done.returncode, 0)
 
-    def test_movement_is_never_called_a_product_change(self):
-        """A moved, undamaged ring still gives FAIL inside. The result must not claim more."""
+    def test_movement_is_not_a_product_change(self):
         with Image.open(self.root/"master.png") as ref:
             moved = Image.new("RGB", ref.size, "#e3ddd2")
             moved.paste(ref, (2, 0), ref)
         moved.save(self.root/"moved.png")
         _, report = self.run_batch([self.pair("a", "moved.png")])
         row = report["rows"][0]
-        self.assertEqual((row["verdict"], row["result"]), ("FAIL", "REVIEW"))
-        self.assertEqual(row["reasons"], ["large_difference"])
+        self.assertEqual((row["verdict"], row["result"]), ("PASS", "NO CHANGE FOUND"))
 
     def test_reports_say_what_was_not_checked(self):
         done, report = self.run_batch([self.pair("a")])

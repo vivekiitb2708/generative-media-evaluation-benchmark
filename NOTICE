@@ -3,6 +3,9 @@ Copyright 2026 Vivek Kumar Verma
 
 Licensed under the Apache License, Version 2.0. See LICENSE.
 
+OpenCV is installed separately under the Apache License 2.0. Its packages also
+contain components under other licences, listed in their LICENSE-3RD-PARTY file.
+
 Third-party models, runtimes and photographs are not covered by this licence.
 They keep their own terms, listed in SEGMENTATION.md and JEWELLERY.md and in
 the notices that prepare_web_model.py places beside the downloaded files.

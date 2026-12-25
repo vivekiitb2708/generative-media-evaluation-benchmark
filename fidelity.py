@@ -10,19 +10,18 @@ import tempfile
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
-from scipy.ndimage import find_objects, label, uniform_filter
+from scipy.ndimage import binary_erosion, find_objects, gaussian_filter, label, uniform_filter
+
+from alignment import CannotAlign as NotComparable, align as locate, carry, open_outline
 
 
-# CHANGED is reserved. Without alignment, a large difference may only mean the product moved.
+# CHANGED is reserved until a check can tell a product change from lighting or export.
 RESULTS = ("NO CHANGE FOUND", "REVIEW", "CHANGED", "INCONCLUSIVE", "ERROR")
+SOFTEN = .8
 NOT_CHECKED = ["slight overall colour shifts, such as a metal tint",
-               "objects added outside the checked area",
+               "separate objects placed beside the product",
                "small marks and details below the change limits",
-               "whether the camera angle matches"]
-
-
-class NotComparable(ValueError):
-    """The pair was read, but a comparison would not mean anything."""
+               "the outermost pixels of the product outline"]
 
 
 def interpret(raw_verdict, shift, lost):
@@ -80,20 +79,59 @@ def alignment(ref, edit):
     return None
 
 
-def compare(reference, candidate, mask_path=None):
+def prepare(ref, edit, region):
+    """Find the product in the edit and redraw the original at that position."""
+    a, e = np.asarray(ref), np.asarray(edit)
+    alpha = np.asarray(region, dtype=np.float32)/255
+    solid = np.uint8(a[..., :3]*(a[..., 3:]/255)+128*(1-a[..., 3:]/255)+.5)
+    found = locate(solid, alpha >= .5, e[..., :3].copy())
+    position, zoom = found.summary(), np.ones(2)
+    scale = position["scale"]
+    if scale > 1.03:  # Compare at the smaller of the two sizes. Enlarging would invent detail.
+        size = tuple(max(1, round(v/scale)) for v in edit.size)
+        zoom = np.divide(edit.size, size)
+        shrink = np.diag([*1/zoom, 1])
+        edit = edit.resize(size, Image.Resampling.LANCZOS)
+        found.matrix, scale, e = shrink @ found.matrix, 1.0, np.asarray(edit)
+    placed = carry(alpha, found.matrix, edit.size, scale)
+    y, x = np.nonzero(alpha >= .5)
+    x, y, w = found.matrix @ np.stack([x, y, np.ones_like(x)]).astype(float)
+    if np.mean((x/w > -1) & (x/w < edit.width) & (y/w > -1) & (y/w < edit.height)) < .98:
+        raise NotComparable("cut_off", "Part of the product is outside the edited image")
+    # Edge pixels mix product and background, so the outermost pixels cannot be judged.
+    mask = binary_erosion(placed > .98, np.ones((3, 3)))
+    if not mask.any():
+        raise NotComparable("too_thin", "The product is too thin or small to check in this image")
+    moved = not np.array_equal(found.matrix, np.eye(3))
+    drawn = np.clip(carry(solid, found.matrix, edit.size, scale), 0, 255) if moved else np.float32(solid)
+    burnt = (e[..., :3].min(axis=2) >= 250) & (drawn.min(axis=2) < 235) & mask
+    if burnt.sum() > .1*mask.sum():
+        raise NotComparable("overexposed", "Part of the product is too bright to see")
+    return drawn/255, edit, mask, moved, position, zoom, placed, bool(a[..., 3].min() >= 250)
+
+
+def compare(reference, candidate, mask_path=None, align=True):
+    """Compare one pair. With align=False, sizes and positions must already match, as in the browser."""
     ref, edit = load(reference), load(candidate)
     region = load(mask_path).convert("L") if mask_path else ref.getchannel("A")
-    if ref.size != edit.size:
-        raise NotComparable("The original and edit have different dimensions")
     if region.size != ref.size:
         raise ValueError("The mask and original have different dimensions")
+    if ref.size != edit.size and not align:
+        raise NotComparable("different_size", "The original and edit have different dimensions")
     mask = np.asarray(region) >= 128
     if not mask.any() or (mask.all() and not mask_path):
         raise ValueError("Provide a white-on-black mask or transparent reference cutout")
     if np.any(np.asarray(ref)[..., 3][mask] < 128):
         raise ValueError("Mask covers transparent reference pixels")
-    a, b = [np.asarray(im.convert("RGB"), dtype=float)/255 for im in (ref, edit)]
+    position, moved, zoom = None, False, None
+    if align:
+        a, edit, mask, moved, position, zoom, placed, opaque = prepare(ref, edit, region)
+    else:
+        a = np.asarray(ref.convert("RGB"), dtype=float)/255
+    b = np.asarray(edit.convert("RGB"), dtype=float)/255
     missing = (np.asarray(edit)[..., 3] < 128) & mask
+    if moved:  # Redrawing softens the original slightly. Soften both, so sharpness is not read as change.
+        a, b = (gaussian_filter(v, (SOFTEN, SOFTEN, 0)) for v in (a, b))
     b[missing] = 0
     delta = np.linalg.norm(lab(a) - lab(b), axis=2)
     changed = ((delta >= 10) & mask) | missing
@@ -112,22 +150,34 @@ def compare(reference, candidate, mask_path=None):
         verdict = "REVIEW"
     else:
         verdict = "PASS"
+    gap = None
+    if align:
+        gap, _, gap_box = open_outline(lab(np.asarray(edit.convert("RGB"), dtype=float)/255), placed, lab(a) if opaque else None)
+        if gap < max(6, .025*np.sqrt(area)):
+            gap_box = None
+        elif verdict == "PASS":
+            verdict, box = "REVIEW", gap_box
     raw_verdict = verdict
-    offset = alignment(ref, edit) if verdict != "PASS" else None
+    offset = alignment(ref, edit) if verdict != "PASS" and not align else None
     if offset:
         verdict = "REVIEW"
     result, reasons = interpret(raw_verdict, offset, missing.any())
+    if align and gap_box:
+        reasons = [r for r in reasons if raw_verdict == "FAIL" or fraction >= .005 or score < .97 or r != "difference"]+["outline_unclear"]
+    shown = box
+    if box and align:  # Report the place in the delivered file, even if it was compared at a smaller size.
+        box = [round(float(v)) for v in np.multiply(box, [*zoom, *zoom])]
     metrics = dict(result=result, reasons=reasons, raw_verdict=raw_verdict, shift_xy=offset, verdict=verdict, mean_delta_e=round(float(delta[mask].mean()), 4),
                    masked_ssim=round(score, 6), changed_pct=round(float(fraction)*100, 4),
-                   lost_alpha_pixels=int(missing.sum()), largest_change_xyxy=box)
+                   lost_alpha_pixels=int(missing.sum()), largest_change_xyxy=box, position=position, outline_gap_px=gap)
     heat = np.zeros_like(a)
     heat[mask] = [.15, .24, .3]
     strength = np.clip(delta/40, 0, 1)
     heat[mask] += strength[mask, None] * [.85, .25, -.18]
     heat[missing] = [1, 0, .55]
     overlay = Image.fromarray(np.uint8(heat*255))
-    if box:
-        ImageDraw.Draw(overlay).rectangle([*box[:2], box[2]-1, box[3]-1], outline="white")
+    if shown:
+        ImageDraw.Draw(overlay).rectangle([*shown[:2], shown[2]-1, shown[3]-1], outline="white")
     return metrics, (ref, edit, overlay)
 
 
@@ -192,6 +242,12 @@ def preview(im, title):
     return f'<figure><img alt="{title}" src="data:image/png;base64,{encoded}">{title}</figure>'
 
 
+def pictures(root, case):
+    """Show the pair for a manual decision when there is no measurement to draw."""
+    return "<section>"+"".join(preview(load(root/case[key]), title) for key, title in
+                               (("reference", "Original"), ("candidate", "Edit")))+"</section>"
+
+
 class BatchError(ValueError):
     """The whole batch cannot start, for example because an ID is repeated."""
 
@@ -253,10 +309,12 @@ def audit(cases, root, out, synthetic=False):
             message = reason(error, case)
             outcome = "INCONCLUSIVE" if isinstance(error, NotComparable) else "ERROR"
             rows.append({"id": name, "result": outcome,
-                         "reasons": ["different_size" if outcome == "INCONCLUSIVE" else "unreadable"],
+                         "reasons": [error.reason if outcome == "INCONCLUSIVE" else "unreadable"],
                          "verdict": "ERROR", "error": message})
             cards.append(f"""<article><b class="{outcome}">{outcome}</b><h2>{escape(name)}</h2>
-        <p><strong>Not checked.</strong> {escape(message)}. Fix the pair and run it again.</p></article>""")
+        {pictures(root, case) if outcome == "INCONCLUSIVE" else ""}
+        <p><strong>{"No answer" if outcome == "INCONCLUSIVE" else "Not checked"}.</strong> {escape(message)}.
+        {"Compare this pair by hand." if outcome == "INCONCLUSIVE" else "Fix the pair and run it again."}</p></article>""")
             continue
         rows.append({"id": name, **result})
         figures = "".join(preview(im, title) for im, title in
@@ -264,9 +322,12 @@ def audit(cases, root, out, synthetic=False):
         outcome, reasons = result["result"], result["reasons"]
         action = {"NO CHANGE FOUND": "These checks found no product change. Include it in spot checks.",
                   "REVIEW": "Inspect the highlighted area against the original.",
-                  "INCONCLUSIVE": "Possible one-pixel shift. Realign and rerun, or review by hand."}[outcome]
-        if "large_difference" in reasons:
-            action = "Large difference. The product may have changed, or only moved or been resized. Hold and compare by hand."
+                  "INCONCLUSIVE": "Review by hand."}[outcome]
+        if "outline_unclear" in reasons:
+            action = ("Part of the product outline has no visible edge. Something may have been added or reshaped, "
+                      "or the background may match the product.")
+        elif "large_difference" in reasons:
+            action = "Large difference. The product, its lighting or its colour may have changed. Hold and compare by hand."
         cards.append(f"""<article><b class="{outcome.replace(' ', '-')}">{outcome}</b><h2>{escape(name)}</h2>
         <section>{figures}</section><strong>{result['changed_pct']:.2f}% changed</strong>
         &nbsp; · &nbsp; Mean ΔE76 {result['mean_delta_e']:.2f}
@@ -276,13 +337,13 @@ def audit(cases, root, out, synthetic=False):
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Product fidelity audit</title><style>{STYLE}</style>
-    <header><small>GENMEDIABENCH / 0.10</small><h1>Product fidelity audit</h1>
+    <header><small>GENMEDIABENCH / 0.11</small><h1>Product fidelity audit</h1>
     <p>{source} · {len(rows)} pairs</p><strong>{summary}</strong>
     <p>Not checked: {"; ".join(NOT_CHECKED)}.</p></header>
     {''.join(cards)}<footer>Orange indicates colour change. Pink marks lost opacity.
     Black excludes background. The white box marks the largest connected change.
     Changed pixels have ΔE76 ≥ 10 or lost opacity. SSIM near 1 indicates similar structure.
-    These provisional rules assume aligned sRGB images. They cannot certify product accuracy.
+    The original is lined up with each edit first. These provisional rules assume sRGB images. They cannot certify product accuracy.
     This report contains image previews.</footer></html>"""
     out.mkdir(parents=True, exist_ok=False)
     (out/"audit.html").write_text(html, encoding="utf8")
