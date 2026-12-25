@@ -89,7 +89,7 @@ aside{padding:10px 12px}#badge{display:inline-block;background:#fff1cd;padding:6
 <div id="checkout" hidden><label><input type="checkbox" id="agreed"> I have confirmed the scope, timing and terms with Vivek by email.</label>
 <p><a class="cta" id="pay" hidden target="_blank" rel="noopener noreferrer">Continue to US$99 checkout ↗</a></p></div></section>
 <script src="pilot.js"></script>
-<details><summary>About local AI and the photo test</summary><p>U²-NetP runs on this device through ONNX Runtime Web. The initial download is approximately 16 MB before compression. Masks can include props or miss small details. Check the white region. Photo by Rachel Michetti, courtesy of Pikolo Espresso Bar, CC0. <a href="web-assets/U2NET-LICENSE.txt">Model licence</a> · <a href="web-assets/ORT-LICENSE.txt">Runtime licence</a> · <a href="web-assets/ORT-NOTICES.txt">Notices</a></p></details><footer>GenMediaBench Fidelity · v0.10.0<a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/blob/main/FIDELITY.md">Read the methodology ↗</a></footer>
+<details><summary>About local AI and the photo test</summary><p>U²-NetP runs on this device through ONNX Runtime Web. The initial download is approximately 16 MB before compression. Masks can include props or miss small details. Check the white region. Photo by Rachel Michetti, courtesy of Pikolo Espresso Bar, CC0. <a href="web-assets/U2NET-LICENSE.txt">Model licence</a> · <a href="web-assets/ORT-LICENSE.txt">Runtime licence</a> · <a href="web-assets/ORT-NOTICES.txt">Notices</a></p></details><footer>GenMediaBench Fidelity · v0.11.0<a href="https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/blob/main/FIDELITY.md">Read the methodology ↗</a></footer>
 <script id="engine">
 function neighbours(i,w,h,diagonal,fn){
  const x=i%w,y=Math.floor(i/w)
@@ -181,9 +181,9 @@ function alignment(a,b,w,h){
  }
  return null
 }
-const NOT_CHECKED=['slight overall colour shifts, such as a metal tint','objects added outside the checked area','small marks and details below the change limits','whether the camera angle matches']
+const NOT_CHECKED=['slight overall colour shifts, such as a metal tint','objects added outside the checked area','small marks and details below the change limits','whether the images line up or share a camera angle']
 function notComparable(message){return Object.assign(Error(message),{inconclusive:true})}
-// Mirrors interpret() in fidelity.py. CHANGED is reserved until images can be aligned.
+// Mirrors interpret() in fidelity.py. The browser compares positions as given; only the command line aligns.
 function interpret(raw,shift,lost){
  if(shift)return {result:'INCONCLUSIVE',reasons:['possible_shift']}
  if(raw==='PASS')return {result:'NO CHANGE FOUND',reasons:[]}
@@ -373,7 +373,7 @@ $('json').onclick=()=>download(JSON.stringify(current.data,null,2),'json','appli
 $('report').onclick=()=>{
  const {images,data:d}=current
  const figures=images.map((c,i)=>'<figure><img src="'+c.toDataURL()+'"><figcaption>'+['Original','Edit','Change map','Product mask'][i]+'</figcaption></figure>').join('')
- download('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fidelity audit</title><style>body{max-width:850px;margin:auto;padding:4%;font:16px/1.55 system-ui;color:#123b31}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{background:#edf1ed;width:100%}dd{margin:0;font-weight:bold}dl{display:flex;gap:20px;flex-wrap:wrap}</style><strong>GenMediaBench Fidelity · 0.10</strong><h1>'+d.result+' · '+d.label+'</h1><p>'+new Date().toISOString()+' · '+d.width+' × '+d.height+' · '+d.method+'</p><section>'+figures+'</section>'+document.querySelector('dl').outerHTML+'<p>'+$('advice').textContent+'</p><p>'+$('gaps').textContent+'</p><p>Orange marks changed pixels and pink marks lost opacity. White outlines the largest change. The mask includes white pixels.</p>'+document.querySelector('details p').outerHTML+'</html>','html','text/html')
+ download('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fidelity audit</title><style>body{max-width:850px;margin:auto;padding:4%;font:16px/1.55 system-ui;color:#123b31}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{background:#edf1ed;width:100%}dd{margin:0;font-weight:bold}dl{display:flex;gap:20px;flex-wrap:wrap}</style><strong>GenMediaBench Fidelity · 0.11</strong><h1>'+d.result+' · '+d.label+'</h1><p>'+new Date().toISOString()+' · '+d.width+' × '+d.height+' · '+d.method+'</p><section>'+figures+'</section>'+document.querySelector('dl').outerHTML+'<p>'+$('advice').textContent+'</p><p>'+$('gaps').textContent+'</p><p>Orange marks changed pixels and pink marks lost opacity. White outlines the largest change. The mask includes white pixels.</p>'+document.querySelector('details p').outerHTML+'</html>','html','text/html')
 }
 $('brief').oninput=()=>{$('draft').hidden=true;$('email').removeAttribute('href')}
 $('brief').onsubmit=e=>{

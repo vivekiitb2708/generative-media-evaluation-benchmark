@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from fidelity import audit, compare, controls, lab
+from fidelity import NotComparable, audit, compare, controls, lab
 
 
 class FidelityTests(unittest.TestCase):
@@ -47,7 +47,7 @@ class FidelityTests(unittest.TestCase):
 
     def test_wrong_size(self):
         Image.new("RGB", (10, 10)).save(self.root / "tiny.png")
-        with self.assertRaisesRegex(ValueError, "different dimensions"):
+        with self.assertRaisesRegex(NotComparable, "could"):
             compare(self.ref, self.root / "tiny.png")
 
     def test_lost_opacity(self):

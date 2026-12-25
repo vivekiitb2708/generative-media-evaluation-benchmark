@@ -5,13 +5,18 @@ from PIL import Image
 from fidelity import NotComparable, compare, lab, similarity
 
 
-def current(original, edit):
+def current(original, edit, align=True):
     """The released checker, with its own limits."""
     try:
-        result = compare(original, edit)[0]
+        result = compare(original, edit, align=align)[0]
     except NotComparable:
         return "none", None
     return {"NO CHANGE FOUND": "clear", "INCONCLUSIVE": "none"}.get(result["result"], "flag"), None
+
+
+def unaligned(original, edit):
+    """The same limits on positions as delivered. This is what the browser still does."""
+    return current(original, edit, align=False)
 
 
 def _pixels(original, edit):
@@ -37,7 +42,7 @@ def always_flag(original, edit):
     return "flag", None
 
 
-METHODS = dict(current=current, ssim=ssim, colour=colour, always_flag=always_flag)
+METHODS = dict(current=current, unaligned=unaligned, ssim=ssim, colour=colour, always_flag=always_flag)
 TUNED = ("ssim", "colour")
 
 

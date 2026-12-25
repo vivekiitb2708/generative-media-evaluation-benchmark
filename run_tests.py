@@ -10,7 +10,7 @@ if missing:
     sys.exit("Install before testing: " + ", ".join(missing))
 
 print("Python", platform.python_version(), "on", platform.system(),
-      *(f"· {name} {version(name)}" for name in ("numpy", "Pillow", "scipy")), flush=True)
+      *(f"· {name} {version(name)}" for name in ("numpy", "opencv-python-headless", "Pillow", "scipy")), flush=True)
 failed = []
 for command in ([sys.executable, "-m", "unittest", "-v"],
                 ["node", "test_catalogue.cjs"], ["node", "test_pilot.cjs"]):

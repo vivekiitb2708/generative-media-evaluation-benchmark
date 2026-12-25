@@ -1,6 +1,27 @@
 # Changelog
 
-## 0.10.0 · Unreleased
+## 0.11.0 · Unreleased
+
+The command line now finds the product in the edit before comparing. On rendered validation images, false alarms fell from 84% to 8%. Changes caught fell from 97% to 90%, because 0.10 caught many by flagging almost everything. See `benchmark/README.md`.
+
+### Breaking changes
+
+- OpenCV is a new dependency, about 64 MB on Linux.
+- Results differ from 0.10 for the same pair. Moved, resized, cropped and slightly turned products are now checked instead of flagged or refused.
+- `gmb-fidelity` no longer returns the reasons `possible_shift` or `different_size`. New reasons are `outline_unclear`, `not_found`, `too_different`, `camera_angle`, `cut_off`, `too_thin` and `overexposed`.
+- `shift_xy` is always null from the command line. Use the new `position` field.
+
+### Added
+
+- `position` and `outline_gap_px` on each compared row.
+- A check for parts that extend past the original outline.
+- INCONCLUSIVE pairs show both images in the HTML report for a manual decision.
+
+### Not changed
+
+- The browser page still compares positions as given.
+
+## 0.10.0
 
 Batches are safer to automate. Results are clearer about what they do not know. The image checks and limits are unchanged.
 

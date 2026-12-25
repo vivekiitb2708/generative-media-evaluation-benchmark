@@ -24,7 +24,7 @@ jobs:
           name: web-assets
           path: web-assets/
           retention-days: 7
-      - run: python3 -m pip install numpy scipy Pillow
+      - run: python3 -m pip install numpy scipy Pillow opencv-python-headless
       - run: python3 photo_check.py --manual --photo web-assets/coffee.png -o runs/coffee
       - run: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.51.1
       - run: node browser_check.cjs

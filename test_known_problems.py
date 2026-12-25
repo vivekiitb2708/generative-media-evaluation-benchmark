@@ -44,7 +44,6 @@ class KnownProblems(unittest.TestCase):
         tint = np.uint8(np.asarray(self.edit)*[1, .95, .90])
         self.assertNotEqual(self.verdict(Image.fromarray(tint))["verdict"], "PASS")
 
-    @unittest.expectedFailure
     def test_soft_cutout_edge_on_new_background_passes(self):
         """Found by the benchmark: the new background shows through half-transparent edge pixels."""
         with Image.open(self.master) as im:
@@ -60,12 +59,11 @@ class KnownProblems(unittest.TestCase):
         result = self.verdict(self.edit, "edit.jpg", quality=95, subsampling=2)
         self.assertEqual(result["verdict"], "PASS")
 
-    @unittest.expectedFailure
     def test_one_pixel_move_on_new_background_is_recognised(self):
         with Image.open(self.master) as ref:
             moved = Image.new("RGB", ref.size, "#e3ddd2")
             moved.paste(ref, (1, 0), ref)
-        self.assertEqual(self.verdict(moved)["shift_xy"], [1, 0])
+        self.assertEqual(self.verdict(moved)["verdict"], "PASS")
 
     @unittest.expectedFailure
     def test_object_added_beside_product_is_reported(self):

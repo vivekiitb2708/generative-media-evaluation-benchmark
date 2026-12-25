@@ -1,6 +1,6 @@
 # GenMediaBench Fidelity · 0.2
 
-Use this local tool to triage **background replacements on aligned product photos**. A cutout supplies the product outline. The program flags changes within that outline for an editor to check.
+Use this local tool to triage **edited product photos**. The command line finds the product in the edit first, so it may be moved, resized, cropped or turned slightly. A cutout supplies the product outline. The program flags changes within that outline for an editor to check.
 
 ## Run a sample
 
@@ -39,9 +39,9 @@ Save as `pairs.json` beside the images. Run `gmb-fidelity --manifest pairs.json 
 | Result | Meaning | Exit code |
 |---|---|---|
 | NO CHANGE FOUND | Every check ran and stayed below its limit. The report lists what was not checked | 0 |
-| REVIEW | Something crossed a limit. "Large difference" means the product may have changed, or only moved | 1 |
+| REVIEW | Something crossed a limit. The reason says what | 1 |
 | CHANGED | Reserved. No current check can prove that a difference is a product change | 1 |
-| INCONCLUSIVE | The pair has different dimensions, or appears to have moved by one pixel | 2 |
+| INCONCLUSIVE | The product could not be found, is partly hidden, cut off or too bright, or is seen from another angle | 2 |
 | ERROR | A file or mask could not be used | 2 |
 
 For a batch, 1 takes priority over 2, so a flagged batch may also contain pairs without an answer. Read the summary. A batch that cannot start returns 2.
@@ -52,12 +52,14 @@ To compare a report with independent labels, run `gmb-validate runs/batch01/audi
 
 ## How to interpret a flag
 
-- Reference alpha or mask intensity ≥128 selects the region. Opaque references require a supplied mask. The program does no automatic segmentation, alignment or ICC conversion.
+- Reference alpha or mask intensity ≥128 selects the region. Opaque references require a supplied mask. The program does no automatic segmentation or ICC conversion.
+- Before comparing, matching details locate the product and the original is redrawn at that position. `position` in the JSON gives the turn, scale, largest movement and share of detail recognised. A turn above 20 degrees, a stretched view, or less than 55% recognised detail gives INCONCLUSIVE.
+- The outline is checked for places with no visible edge, which suggests an added or reshaped part. A background close to the product colour can cause the same flag.
 - ΔE76 is Euclidean distance in D65 Lab. A pixel counts as changed at ΔE76 ≥10 or if candidate alpha falls below 128. Lost pixels use black for the numerical colour and structure calculations.
 - Masked SSIM averages luminance similarity within the product using 7×7 uniform windows, population moments, and constants 0.01² and 0.03². Mask normalization excludes background neighbours.
 - These limits set the older `verdict`. **Fail** if at least 15% changed or SSIM falls below 0.75. **Review** otherwise if at least 0.5% changed, SSIM falls below 0.97, any opacity is lost, or an eight-connected change spans at least 16 pixels. Remaining pairs **pass**. Decisions use unrounded numbers.
-- The white rectangle encloses the largest changed cluster. JSON coordinates are left, top, right, bottom with exclusive right and bottom. A cluster can indicate a missing component, a reflection or misalignment. The algorithm does not identify or count stones.
-- Check flags manually. Small defects, new objects outside the outline, subtle hue shifts and partial transparency may escape detection. Lighting and compression can cause false alarms. These are provisional thresholds, unsuitable for automatic publication decisions.
+- The white rectangle encloses the largest changed cluster. JSON coordinates are left, top, right, bottom with exclusive right and bottom. Coordinates refer to the edited file. A cluster can indicate a missing component or a reflection. The algorithm does not identify or count stones.
+- Check flags manually. Small defects, separate objects beside the product, subtle hue shifts and partial transparency may escape detection. Lighting and compression can cause false alarms. These are provisional thresholds, unsuitable for automatic publication decisions.
 
 ## First pilot
 

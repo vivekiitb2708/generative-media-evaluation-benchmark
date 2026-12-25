@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install . -c constraints-test.txt
-      - run: python -m benchmark.run --split validation --limits benchmark/results/0.10-development.json --expect benchmark/results/0.10-validation.json -o runs/validation.json
+      - run: python -m benchmark.run --split validation --limits benchmark/results/0.11-development.json --expect benchmark/results/0.11-validation.json -o runs/validation.json
   photo:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
