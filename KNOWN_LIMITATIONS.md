@@ -13,7 +13,7 @@ One test in `test_known_problems.py` describes behaviour we want and is expected
 ## Open problems without a test
 
 - **Table and horizon edges** can be flagged as added objects. This happened in 4 of 8 drawn validation scenes.
-- **Busy backgrounds** can hide additions. The report says when to look beside the product by eye.
+- **Busy backgrounds** can hide even obvious additions. On one real photo, a bright rectangle was missed when the mask covered only part of the cup, because the saucer and spoon then counted as background. A mask over the whole product avoids this. The report says when to look beside the product by eye.
 - **Additions that touch the product** are left to the outline check, and very small ones beside it can be ignored.
 - **Slight tints on dull colours can pass.** The permitted correction explains part of any tint. In an informal check, the same tint was caught on four of five real photos and missed on a tan one.
 - **Permitted colour changes pass by default.** Changes that 8% exposure and 3% white balance can explain are not reported, and borderline cases go to a person. For a client who allows no colour change, use `--strict-colour`.

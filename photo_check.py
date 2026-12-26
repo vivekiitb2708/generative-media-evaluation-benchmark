@@ -52,8 +52,13 @@ def run(out, local=None, manual=False):
              for name in ("coffee.png", "quality95.jpg", "outside.png", "inside.png")]
     audit(cases, out, out / "report")
     rows = json.loads((out / "report/audit.json").read_text())["rows"]
-    print(json.dumps([(r["id"], r["verdict"], r["changed_pct"]) for r in rows]))
-    if rows[0]["verdict"] != "PASS" or rows[2]["verdict"] != "PASS" or rows[3]["verdict"] == "PASS":
+    print(json.dumps([(r["id"], r["result"], r["reasons"], r["changed_pct"]) for r in rows]))
+    same, saved, outside, inside = rows
+    # The manual mask leaves the saucer and spoon outside, so the scene counts as busy. The patch is then missed,
+    # which is a known limit, but the report must warn about it.
+    beside = outside["busy_background"] if manual else outside["reasons"] == ["object_beside"]
+    if (same["result"] != "NO CHANGE FOUND" or saved["result"] != "NO CHANGE FOUND" or not beside
+            or inside["result"] != "REVIEW" or "difference" not in inside["reasons"]):
         raise AssertionError("Unexpected decision on a known control")
 
 
