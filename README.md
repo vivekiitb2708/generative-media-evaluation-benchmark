@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/generative-media-evaluation-benchmark/actions/workflows/tests.yml)
 
-## Fidelity 0.13 · Five-pair pilot
+## Fidelity 0.14 · Five-pair pilot
 
 Open **Batch audit → Sample batch** to review five synthetic jewellery comparisons. Look for a missing stone, a colour change, a background edit, an unchanged control and two missing stones. Inspect each mask before recording a decision.
 
@@ -125,7 +125,7 @@ The code is available under the [Apache License 2.0](LICENSE). Third-party model
 
 ## Project
 
-Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.13.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
+Independent AI-assisted portfolio project by [Vivek Kumar Verma](https://github.com/vivekiitb2708). Version 0.14.0 focuses on reproducible reference checks. Planned extensions include blinded pairwise reviews and a separately validated prompt-alignment protocol.
 
 ## Pilot setup
 

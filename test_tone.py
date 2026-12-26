@@ -1,6 +1,8 @@
 """Colour, export, colour-profile and image-size handling."""
-import io
+import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -10,7 +12,7 @@ from PIL import Image, ImageCms
 from benchmark import edits
 from benchmark.render import clone, product, render
 from fidelity import compare, load
-from tone import ciede2000
+from tone import STRICT, ColourLimits, ciede2000
 
 
 class Ciede2000Test(unittest.TestCase):
@@ -56,6 +58,49 @@ class ColourTest(Pairs):
     def test_too_large_a_correction_is_flagged(self):
         image = edits.place(render(product(3)))
         self.assertIn("colour_shift", self.check(3, edits.gain(image, (1.1, 1, .9)))["reasons"])
+
+
+class StrictColourTest(Pairs):
+    def strict(self, number, image, name="edit.png", limits=STRICT, **options):
+        self.check(number, image, name, **options)
+        return compare(self.root/"original.png", self.root/name, limits=limits)[0]
+
+    def test_small_corrections_are_sent_to_a_person(self):
+        image = edits.place(render(product(3)))
+        for gain in (.95, 1.05, (1.03, 1, .97)):
+            self.assertEqual(self.check(3, edits.gain(image, gain))["result"], "NO CHANGE FOUND")
+            self.assertEqual(self.strict(3, edits.gain(image, gain))["result"], "REVIEW", gain)
+
+    def test_moving_and_saving_still_pass(self):
+        for number in (1, 3, 5):
+            cutout = render(product(number))
+            moved = edits.place(edits.warp(cutout, edits.matrix(3, -2, 2, .98)))
+            result = self.strict(number, moved, "edit.jpg", quality=88, subsampling=2)
+            self.assertEqual(result["result"], "NO CHANGE FOUND", (number, result["colour_shift"]))
+
+    def test_limits_between_strict_and_default(self):
+        image = edits.gain(edits.place(render(product(3))), 1.06)
+        self.assertEqual(self.strict(3, image, limits=ColourLimits(exposure=.07))["result"], "NO CHANGE FOUND")
+        self.assertEqual(self.strict(3, image, limits=ColourLimits(exposure=.01))["result"], "REVIEW")
+
+    def test_limits_cannot_be_loosened(self):
+        for wrong in (dict(exposure=.09), dict(white_balance=.04), dict(exposure=-.01)):
+            with self.assertRaises(ValueError):
+                ColourLimits(**wrong)
+
+    def test_command_line_and_report_state_the_limits(self):
+        self.check(3, edits.gain(edits.place(render(product(3))), 1.05))
+        (self.root/"p.json").write_text(json.dumps([dict(id="a", reference="original.png", candidate="edit.png")]))
+
+        def run(out, *extra):
+            return subprocess.run([sys.executable, "fidelity.py", "--manifest", str(self.root/"p.json"), "-o",
+                                   str(self.root/out), *extra], capture_output=True).returncode
+        self.assertEqual((run("default"), run("strict", "--strict-colour")), (0, 1))
+        self.assertEqual(run("loose", "--allow-exposure", "20"), 2)
+        self.assertEqual(run("both", "--allow-exposure", "2", "--strict-colour"), 2)
+        self.assertIn("8% exposure and 3% white balance", (self.root/"default"/"audit.html").read_text(encoding="utf8"))
+        self.assertIn("Strict colour", (self.root/"strict"/"audit.html").read_text(encoding="utf8"))
+        self.assertEqual(json.loads((self.root/"strict"/"audit.json").read_text())["colour_limits"]["exposure"], 0)
 
 
 class ExportTest(Pairs):
