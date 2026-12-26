@@ -3,6 +3,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import time
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 import numpy as np
@@ -15,12 +17,23 @@ URL = "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skima
 DIGEST = "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7"
 
 
+def fetch(url, tries=5, wait=5):
+    """The host is sometimes briefly overloaded. A wrong file is still caught by its checksum."""
+    for attempt in range(1, tries+1):
+        try:
+            with urlopen(url, timeout=30) as response:
+                return response.read(1000000)
+        except OSError as error:
+            if attempt == tries or (isinstance(error, HTTPError) and error.code < 500 and error.code != 429):
+                raise
+            time.sleep(wait*attempt)
+
+
 def run(out, local=None, manual=False):
     if local:
         data = local.read_bytes()
     else:
-        with urlopen(URL, timeout=30) as response:
-            data = response.read(1000000)
+        data = fetch(URL)
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError("Unexpected test fixture")
     out.mkdir(parents=True, exist_ok=False)
