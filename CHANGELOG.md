@@ -10,6 +10,7 @@ Colour limits can now be tightened for clients who allow little or no colour cha
 - `--allow-exposure` and `--allow-white-balance` set limits between strict and the defaults. Looser limits are refused.
 - Reports state the limits used, and the JSON has a `colour_limits` field.
 - The benchmark also measures strict mode.
+- `gmb-studio` tests private studio pairs. It locks about half of them, by product, before anything is compared, and refuses folders inside a Git repository. See `STUDIO_PAIRS.md`.
 
 The browser page still uses the 0.10 checks and has no strict mode.
 

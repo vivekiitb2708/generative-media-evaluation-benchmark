@@ -62,7 +62,7 @@ For a batch, 1 takes priority over 2, so a flagged batch may also contain pairs 
 
 Read `result` and `reasons` in new scripts. The older `verdict` field keeps its PASS, REVIEW, FAIL and ERROR values.
 
-To compare a report with independent labels, run `gmb-validate runs/batch01/audit.json labels.json`. Labels map each pair ID to "ok" or "defect".
+To test before-and-after pairs from a studio, see [STUDIO_PAIRS.md](STUDIO_PAIRS.md). To compare any other report with independent labels, run `gmb-validate runs/batch01/audit.json labels.json`. Labels map each pair ID to "ok" or "defect".
 
 ## How to interpret a flag
 

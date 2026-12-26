@@ -18,7 +18,8 @@ segment = ["rembg[cpu]==2.0.67"]
 gmb-mask = "product_masks:main"
 gmb-fidelity = "fidelity:main"
 gmb-validate = "validate_batch:main"
+gmb-studio = "studio_pairs:main"
 genmediabench = "genmediabench:main"
 
 [tool.setuptools]
-py-modules = ["alignment", "genmediabench", "fidelity", "product_masks", "surroundings", "tone", "validate_batch"]
+py-modules = ["alignment", "genmediabench", "fidelity", "product_masks", "studio_pairs", "surroundings", "tone", "validate_batch"]
