@@ -1,4 +1,4 @@
-# Known limitations of version 0.13
+# Known limitations of version 0.14
 
 Do not use NO CHANGE FOUND from this version as the only check before publishing or delivering an image. It has not been measured on real AI edits or client photos.
 
@@ -16,7 +16,9 @@ One test in `test_known_problems.py` describes behaviour we want and is expected
 - **Busy backgrounds** can hide additions. The report says when to look beside the product by eye.
 - **Additions that touch the product** are left to the outline check, and very small ones beside it can be ignored.
 - **Slight tints on dull colours can pass.** The permitted correction explains part of any tint. In an informal check, the same tint was caught on four of five real photos and missed on a tan one.
-- **Permitted colour limits are fixed.** Changes that 8% exposure and 3% white balance can explain pass, and borderline cases go to a person. A client who allows no colour change needs a person to check every image. A strict colour mode is planned.
+- **Permitted colour changes pass by default.** Changes that 8% exposure and 3% white balance can explain are not reported, and borderline cases go to a person. For a client who allows no colour change, use `--strict-colour`.
+- **Strict colour is not exact.** Shifts below CIEDE2000 0.7 still pass, because saving, resizing or moving alone reached 0.68 on the drawings. In validation, one of 24 drawn colour or lighting edits passed.
+- **A JPEG saved twice** can be flagged in strict mode although nothing changed. This happened on the pale stone of the small drawn ring, and on none of five real photos.
 - **Large files are compared at 2,000 pixels a side,** so marks a few pixels wide in a 16-megapixel photo can be lost.
 - **A JPEG saved again as PNG** still contains compression damage that the checker cannot cancel.
 - **New camera angles** cannot be compared. The command line gives INCONCLUSIVE for clear cases.

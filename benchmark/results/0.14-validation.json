@@ -1,0 +1,3655 @@
+{
+ "schema": "benchmark/1",
+ "data": "Rendered illustrations, not photographs or real AI edits",
+ "split": "validation",
+ "opened_because": null,
+ "manifest_sha256": "7b33ca96bc1da98d835c9fc5a31e5f017e28d840db45f3f85a66074f940607f8",
+ "drawing_sha256": "a980c90d89b14d94d2489904dbedc10e278516a1a0bcac1f29eb4626304f9727",
+ "versions": {
+  "genmediabench": "0.14.0",
+  "numpy": "2.2.6",
+  "opencv-python-headless": "5.1.0.95",
+  "Pillow": "11.3.0",
+  "scipy": "1.15.3",
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "limits": {
+  "ssim": 0.03452007574887328,
+  "colour": 4.9351901819487205
+ },
+ "methods": {
+  "current": {
+   "pairs": 207,
+   "products": 8,
+   "counts": {
+    "caught": 82,
+    "missed": 1,
+    "changed_no_answer": 4,
+    "false_alarm": 3,
+    "cleared": 93,
+    "acceptable_no_answer": 0
+   },
+   "precision": 0.9647058823529412,
+   "recall": 0.9879518072289156,
+   "f1": 0.9761904761904762,
+   "false_negative_rate": 0.012048192771084338,
+   "false_positive_rate": 0.03125,
+   "inconclusive_rate": 0.02185792349726776,
+   "caught_of_all_changed": 0.9425287356321839,
+   "cleared_of_all_acceptable": 0.96875,
+   "intervals": {
+    "precision": [
+     0.9325842696629213,
+     0.9894791101465003
+    ],
+    "recall": [
+     0.963403342366757,
+     1.0
+    ],
+    "f1": [
+     0.96,
+     0.9938650306748467
+    ],
+    "false_negative_rate": [
+     0.0,
+     0.036596657633242984
+    ],
+    "false_positive_rate": [
+     0.010416666666666666,
+     0.0625
+    ],
+    "inconclusive_rate": [
+     0.005404678872420808,
+     0.03977272727272727
+    ],
+    "caught_of_all_changed": [
+     0.9102564102564102,
+     0.9777777777777777
+    ],
+    "cleared_of_all_acceptable": [
+     0.9375,
+     0.9895833333333334
+    ]
+   },
+   "unjudgeable": {
+    "pairs": 24,
+    "correctly_unanswered": 0.8333333333333334
+   },
+   "seconds": {
+    "median": 0.27625276300000223,
+    "p95": 0.5323129126001276
+   },
+   "by_category": {
+    "background": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "shadow": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "lighting": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 2,
+     "clear": 6,
+     "none": 0
+    },
+    "exposure": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "colour_correction": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 1,
+     "clear": 7,
+     "none": 0
+    },
+    "compression": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "resize": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "crop": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "movement": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "rotation": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "perspective": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "combined": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "missing_stone": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "extra_stone": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 5,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_shape": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_size": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_colour": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "metal_changed": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "metal_tint": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_prong": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 5,
+     "clear": 0,
+     "none": 0
+    },
+    "geometry": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "invented_structure": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 7,
+     "clear": 1,
+     "none": 0
+    },
+    "near_identical_variant": {
+     "truth": "changed",
+     "pairs": 4,
+     "flag": 0,
+     "clear": 0,
+     "none": 4
+    },
+    "occlusion": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 1,
+     "clear": 0,
+     "none": 7
+    },
+    "extreme_lighting": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 3,
+     "clear": 0,
+     "none": 5
+    },
+    "camera_angle": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 0,
+     "none": 8
+    },
+    "engraving": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    },
+    "duplicated_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    }
+   },
+   "by_family": {
+    "halo": {
+     "counts": {
+      "caught": 20,
+      "missed": 0,
+      "changed_no_answer": 2,
+      "false_alarm": 2,
+      "cleared": 22,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.9090909090909091,
+     "recall": 1.0,
+     "f1": 0.9523809523809523,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.08333333333333333,
+     "inconclusive_rate": 0.043478260869565216,
+     "caught_of_all_changed": 0.9090909090909091,
+     "cleared_of_all_acceptable": 0.9166666666666666
+    },
+    "eternity": {
+     "counts": {
+      "caught": 16,
+      "missed": 0,
+      "changed_no_answer": 2,
+      "false_alarm": 0,
+      "cleared": 24,
+      "acceptable_no_answer": 0
+     },
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.0,
+     "inconclusive_rate": 0.047619047619047616,
+     "caught_of_all_changed": 0.8888888888888888,
+     "cleared_of_all_acceptable": 1.0
+    },
+    "solitaire": {
+     "counts": {
+      "caught": 12,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 0,
+      "cleared": 12,
+      "acceptable_no_answer": 0
+     },
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.0,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 1.0
+    },
+    "pendant": {
+     "counts": {
+      "caught": 13,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 0,
+      "cleared": 12,
+      "acceptable_no_answer": 0
+     },
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.0,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 1.0
+    },
+    "flower": {
+     "counts": {
+      "caught": 10,
+      "missed": 1,
+      "changed_no_answer": 0,
+      "false_alarm": 0,
+      "cleared": 12,
+      "acceptable_no_answer": 0
+     },
+     "precision": 1.0,
+     "recall": 0.9090909090909091,
+     "f1": 0.9523809523809523,
+     "false_negative_rate": 0.09090909090909091,
+     "false_positive_rate": 0.0,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.9090909090909091,
+     "cleared_of_all_acceptable": 1.0
+    },
+    "bracelet": {
+     "counts": {
+      "caught": 11,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 1,
+      "cleared": 11,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.9166666666666666,
+     "recall": 1.0,
+     "f1": 0.9565217391304348,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.08333333333333333,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.9166666666666666
+    }
+   },
+   "by_setting": {
+    "background": {
+     "caught": 41,
+     "missed": 0,
+     "changed_no_answer": 2,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    },
+    "combined": {
+     "caught": 41,
+     "missed": 1,
+     "changed_no_answer": 2,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    }
+   },
+   "peak_memory_mb": 41.548299
+  },
+  "strict": {
+   "pairs": 207,
+   "products": 8,
+   "counts": {
+    "caught": 82,
+    "missed": 1,
+    "changed_no_answer": 4,
+    "false_alarm": 23,
+    "cleared": 73,
+    "acceptable_no_answer": 0
+   },
+   "precision": 0.780952380952381,
+   "recall": 0.9879518072289156,
+   "f1": 0.8723404255319149,
+   "false_negative_rate": 0.012048192771084338,
+   "false_positive_rate": 0.23958333333333334,
+   "inconclusive_rate": 0.02185792349726776,
+   "caught_of_all_changed": 0.9425287356321839,
+   "cleared_of_all_acceptable": 0.7604166666666666,
+   "intervals": {
+    "precision": [
+     0.7551020408163265,
+     0.803422619047619
+    ],
+    "recall": [
+     0.963403342366757,
+     1.0
+    ],
+    "f1": [
+     0.8588235294117647,
+     0.883495145631068
+    ],
+    "false_negative_rate": [
+     0.0,
+     0.036596657633242984
+    ],
+    "false_positive_rate": [
+     0.21875,
+     0.25
+    ],
+    "inconclusive_rate": [
+     0.005404678872420808,
+     0.03977272727272727
+    ],
+    "caught_of_all_changed": [
+     0.9102564102564102,
+     0.9777777777777777
+    ],
+    "cleared_of_all_acceptable": [
+     0.75,
+     0.78125
+    ]
+   },
+   "unjudgeable": {
+    "pairs": 24,
+    "correctly_unanswered": 0.8333333333333334
+   },
+   "seconds": {
+    "median": 0.26896538599999076,
+    "p95": 0.5341540426999926
+   },
+   "by_category": {
+    "background": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "shadow": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "lighting": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 7,
+     "clear": 1,
+     "none": 0
+    },
+    "exposure": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "colour_correction": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "compression": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "resize": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "crop": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "movement": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "rotation": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "perspective": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "combined": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "missing_stone": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "extra_stone": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 5,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_shape": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_size": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_colour": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "metal_changed": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "metal_tint": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_prong": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 5,
+     "clear": 0,
+     "none": 0
+    },
+    "geometry": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "invented_structure": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 7,
+     "clear": 1,
+     "none": 0
+    },
+    "near_identical_variant": {
+     "truth": "changed",
+     "pairs": 4,
+     "flag": 0,
+     "clear": 0,
+     "none": 4
+    },
+    "occlusion": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 1,
+     "clear": 0,
+     "none": 7
+    },
+    "extreme_lighting": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 3,
+     "clear": 0,
+     "none": 5
+    },
+    "camera_angle": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 0,
+     "none": 8
+    },
+    "engraving": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    },
+    "duplicated_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    }
+   },
+   "by_family": {
+    "halo": {
+     "counts": {
+      "caught": 20,
+      "missed": 0,
+      "changed_no_answer": 2,
+      "false_alarm": 6,
+      "cleared": 18,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.7692307692307693,
+     "recall": 1.0,
+     "f1": 0.8695652173913043,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.25,
+     "inconclusive_rate": 0.043478260869565216,
+     "caught_of_all_changed": 0.9090909090909091,
+     "cleared_of_all_acceptable": 0.75
+    },
+    "eternity": {
+     "counts": {
+      "caught": 16,
+      "missed": 0,
+      "changed_no_answer": 2,
+      "false_alarm": 6,
+      "cleared": 18,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.7272727272727273,
+     "recall": 1.0,
+     "f1": 0.8421052631578947,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.25,
+     "inconclusive_rate": 0.047619047619047616,
+     "caught_of_all_changed": 0.8888888888888888,
+     "cleared_of_all_acceptable": 0.75
+    },
+    "solitaire": {
+     "counts": {
+      "caught": 12,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 3,
+      "cleared": 9,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.8,
+     "recall": 1.0,
+     "f1": 0.8888888888888888,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.25,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.75
+    },
+    "pendant": {
+     "counts": {
+      "caught": 13,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 3,
+      "cleared": 9,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.8125,
+     "recall": 1.0,
+     "f1": 0.896551724137931,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.25,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.75
+    },
+    "flower": {
+     "counts": {
+      "caught": 10,
+      "missed": 1,
+      "changed_no_answer": 0,
+      "false_alarm": 2,
+      "cleared": 10,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.8333333333333334,
+     "recall": 0.9090909090909091,
+     "f1": 0.8695652173913043,
+     "false_negative_rate": 0.09090909090909091,
+     "false_positive_rate": 0.16666666666666666,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.9090909090909091,
+     "cleared_of_all_acceptable": 0.8333333333333334
+    },
+    "bracelet": {
+     "counts": {
+      "caught": 11,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 3,
+      "cleared": 9,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.7857142857142857,
+     "recall": 1.0,
+     "f1": 0.88,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.25,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.75
+    }
+   },
+   "by_setting": {
+    "background": {
+     "caught": 41,
+     "missed": 0,
+     "changed_no_answer": 2,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    },
+    "combined": {
+     "caught": 41,
+     "missed": 1,
+     "changed_no_answer": 2,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    }
+   },
+   "peak_memory_mb": 41.537779
+  },
+  "unaligned": {
+   "pairs": 207,
+   "products": 8,
+   "counts": {
+    "caught": 84,
+    "missed": 3,
+    "changed_no_answer": 0,
+    "false_alarm": 67,
+    "cleared": 13,
+    "acceptable_no_answer": 16
+   },
+   "precision": 0.5562913907284768,
+   "recall": 0.9655172413793104,
+   "f1": 0.7058823529411765,
+   "false_negative_rate": 0.034482758620689655,
+   "false_positive_rate": 0.8375,
+   "inconclusive_rate": 0.08743169398907104,
+   "caught_of_all_changed": 0.9655172413793104,
+   "cleared_of_all_acceptable": 0.13541666666666666,
+   "intervals": {
+    "precision": [
+     0.5031847133757962,
+     0.6159690101757631
+    ],
+    "recall": [
+     0.9318181818181818,
+     0.989247311827957
+    ],
+    "f1": [
+     0.6554549405969284,
+     0.7565217391304347
+    ],
+    "false_negative_rate": [
+     0.010752688172043012,
+     0.06818181818181818
+    ],
+    "false_positive_rate": [
+     0.675,
+     0.9625
+    ],
+    "inconclusive_rate": [
+     0.08421052631578947,
+     0.09090909090909091
+    ],
+    "caught_of_all_changed": [
+     0.9318181818181818,
+     0.989247311827957
+    ],
+    "cleared_of_all_acceptable": [
+     0.03125,
+     0.2708333333333333
+    ]
+   },
+   "unjudgeable": {
+    "pairs": 24,
+    "correctly_unanswered": 0.0
+   },
+   "seconds": {
+    "median": 0.07046589699984906,
+    "p95": 0.0786201809999511
+   },
+   "by_category": {
+    "background": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 4,
+     "clear": 4,
+     "none": 0
+    },
+    "shadow": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 5,
+     "clear": 3,
+     "none": 0
+    },
+    "lighting": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 6,
+     "clear": 2,
+     "none": 0
+    },
+    "exposure": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 6,
+     "clear": 2,
+     "none": 0
+    },
+    "colour_correction": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 6,
+     "clear": 2,
+     "none": 0
+    },
+    "compression": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "resize": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 0,
+     "none": 8
+    },
+    "crop": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 0,
+     "none": 8
+    },
+    "movement": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "rotation": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "perspective": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "combined": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_stone": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "extra_stone": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 5,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_shape": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_size": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_colour": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "metal_changed": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "metal_tint": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 5,
+     "clear": 3,
+     "none": 0
+    },
+    "missing_prong": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 5,
+     "clear": 0,
+     "none": 0
+    },
+    "geometry": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "invented_structure": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "near_identical_variant": {
+     "truth": "changed",
+     "pairs": 4,
+     "flag": 4,
+     "clear": 0,
+     "none": 0
+    },
+    "occlusion": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "extreme_lighting": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "camera_angle": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "engraving": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    },
+    "duplicated_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    }
+   },
+   "by_family": {
+    "halo": {
+     "counts": {
+      "caught": 22,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 10,
+      "cleared": 10,
+      "acceptable_no_answer": 4
+     },
+     "precision": 0.6875,
+     "recall": 1.0,
+     "f1": 0.8148148148148148,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.5,
+     "inconclusive_rate": 0.08695652173913043,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.4166666666666667
+    },
+    "eternity": {
+     "counts": {
+      "caught": 16,
+      "missed": 2,
+      "changed_no_answer": 0,
+      "false_alarm": 20,
+      "cleared": 0,
+      "acceptable_no_answer": 4
+     },
+     "precision": 0.4444444444444444,
+     "recall": 0.8888888888888888,
+     "f1": 0.5925925925925926,
+     "false_negative_rate": 0.1111111111111111,
+     "false_positive_rate": 1.0,
+     "inconclusive_rate": 0.09523809523809523,
+     "caught_of_all_changed": 0.8888888888888888,
+     "cleared_of_all_acceptable": 0.0
+    },
+    "solitaire": {
+     "counts": {
+      "caught": 12,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 10,
+      "cleared": 0,
+      "acceptable_no_answer": 2
+     },
+     "precision": 0.5454545454545454,
+     "recall": 1.0,
+     "f1": 0.7058823529411765,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 1.0,
+     "inconclusive_rate": 0.08333333333333333,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.0
+    },
+    "pendant": {
+     "counts": {
+      "caught": 12,
+      "missed": 1,
+      "changed_no_answer": 0,
+      "false_alarm": 9,
+      "cleared": 1,
+      "acceptable_no_answer": 2
+     },
+     "precision": 0.5714285714285714,
+     "recall": 0.9230769230769231,
+     "f1": 0.7058823529411765,
+     "false_negative_rate": 0.07692307692307693,
+     "false_positive_rate": 0.9,
+     "inconclusive_rate": 0.08,
+     "caught_of_all_changed": 0.9230769230769231,
+     "cleared_of_all_acceptable": 0.08333333333333333
+    },
+    "flower": {
+     "counts": {
+      "caught": 11,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 8,
+      "cleared": 2,
+      "acceptable_no_answer": 2
+     },
+     "precision": 0.5789473684210527,
+     "recall": 1.0,
+     "f1": 0.7333333333333333,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 0.8,
+     "inconclusive_rate": 0.08695652173913043,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.16666666666666666
+    },
+    "bracelet": {
+     "counts": {
+      "caught": 11,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 10,
+      "cleared": 0,
+      "acceptable_no_answer": 2
+     },
+     "precision": 0.5238095238095238,
+     "recall": 1.0,
+     "f1": 0.6875,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 1.0,
+     "inconclusive_rate": 0.08695652173913043,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.0
+    }
+   },
+   "by_setting": {
+    "background": {
+     "caught": 40,
+     "missed": 3,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    },
+    "combined": {
+     "caught": 44,
+     "missed": 0,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    }
+   },
+   "peak_memory_mb": 50.922508
+  },
+  "ssim": {
+   "pairs": 207,
+   "products": 8,
+   "counts": {
+    "caught": 61,
+    "missed": 26,
+    "changed_no_answer": 0,
+    "false_alarm": 48,
+    "cleared": 48,
+    "acceptable_no_answer": 0
+   },
+   "precision": 0.5596330275229358,
+   "recall": 0.7011494252873564,
+   "f1": 0.6224489795918368,
+   "false_negative_rate": 0.2988505747126437,
+   "false_positive_rate": 0.5,
+   "inconclusive_rate": 0.0,
+   "caught_of_all_changed": 0.7011494252873564,
+   "cleared_of_all_acceptable": 0.5,
+   "intervals": {
+    "precision": [
+     0.5,
+     0.6090909090909091
+    ],
+    "recall": [
+     0.611764705882353,
+     0.7802197802197802
+    ],
+    "f1": [
+     0.5531914893617021,
+     0.6829268292682927
+    ],
+    "false_negative_rate": [
+     0.21978021978021978,
+     0.38823529411764707
+    ],
+    "false_positive_rate": [
+     0.4479166666666667,
+     0.5416666666666666
+    ],
+    "inconclusive_rate": [
+     0.0,
+     0.3244156195108769
+    ],
+    "caught_of_all_changed": [
+     0.611764705882353,
+     0.7802197802197802
+    ],
+    "cleared_of_all_acceptable": [
+     0.4583333333333333,
+     0.5520833333333334
+    ]
+   },
+   "unjudgeable": {
+    "pairs": 24,
+    "correctly_unanswered": 0.0
+   },
+   "seconds": {
+    "median": 0.027416849000019283,
+    "p95": 0.0310191340999836
+   },
+   "by_category": {
+    "background": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "shadow": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "lighting": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "exposure": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "colour_correction": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "compression": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 3,
+     "clear": 5,
+     "none": 0
+    },
+    "resize": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 5,
+     "clear": 3,
+     "none": 0
+    },
+    "crop": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "movement": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "rotation": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "perspective": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "combined": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_stone": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 6,
+     "clear": 2,
+     "none": 0
+    },
+    "extra_stone": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 1,
+     "clear": 4,
+     "none": 0
+    },
+    "stone_shape": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 6,
+     "clear": 2,
+     "none": 0
+    },
+    "stone_size": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_colour": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 4,
+     "clear": 4,
+     "none": 0
+    },
+    "metal_changed": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 5,
+     "clear": 3,
+     "none": 0
+    },
+    "metal_tint": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 4,
+     "clear": 4,
+     "none": 0
+    },
+    "missing_prong": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 4,
+     "clear": 1,
+     "none": 0
+    },
+    "geometry": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "invented_structure": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 4,
+     "clear": 4,
+     "none": 0
+    },
+    "near_identical_variant": {
+     "truth": "changed",
+     "pairs": 4,
+     "flag": 4,
+     "clear": 0,
+     "none": 0
+    },
+    "occlusion": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "extreme_lighting": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "camera_angle": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "engraving": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 2,
+     "clear": 1,
+     "none": 0
+    },
+    "duplicated_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 2,
+     "clear": 1,
+     "none": 0
+    },
+    "missing_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    }
+   },
+   "by_family": {
+    "halo": {
+     "counts": {
+      "caught": 18,
+      "missed": 4,
+      "changed_no_answer": 0,
+      "false_alarm": 10,
+      "cleared": 14,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.6428571428571429,
+     "recall": 0.8181818181818182,
+     "f1": 0.72,
+     "false_negative_rate": 0.18181818181818182,
+     "false_positive_rate": 0.4166666666666667,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.8181818181818182,
+     "cleared_of_all_acceptable": 0.5833333333333334
+    },
+    "eternity": {
+     "counts": {
+      "caught": 9,
+      "missed": 9,
+      "changed_no_answer": 0,
+      "false_alarm": 13,
+      "cleared": 11,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.4090909090909091,
+     "recall": 0.5,
+     "f1": 0.45,
+     "false_negative_rate": 0.5,
+     "false_positive_rate": 0.5416666666666666,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.5,
+     "cleared_of_all_acceptable": 0.4583333333333333
+    },
+    "solitaire": {
+     "counts": {
+      "caught": 9,
+      "missed": 3,
+      "changed_no_answer": 0,
+      "false_alarm": 7,
+      "cleared": 5,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.5625,
+     "recall": 0.75,
+     "f1": 0.6428571428571429,
+     "false_negative_rate": 0.25,
+     "false_positive_rate": 0.5833333333333334,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.75,
+     "cleared_of_all_acceptable": 0.4166666666666667
+    },
+    "pendant": {
+     "counts": {
+      "caught": 8,
+      "missed": 5,
+      "changed_no_answer": 0,
+      "false_alarm": 6,
+      "cleared": 6,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.5714285714285714,
+     "recall": 0.6153846153846154,
+     "f1": 0.5925925925925926,
+     "false_negative_rate": 0.38461538461538464,
+     "false_positive_rate": 0.5,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.6153846153846154,
+     "cleared_of_all_acceptable": 0.5
+    },
+    "flower": {
+     "counts": {
+      "caught": 9,
+      "missed": 2,
+      "changed_no_answer": 0,
+      "false_alarm": 5,
+      "cleared": 7,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.6428571428571429,
+     "recall": 0.8181818181818182,
+     "f1": 0.72,
+     "false_negative_rate": 0.18181818181818182,
+     "false_positive_rate": 0.4166666666666667,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.8181818181818182,
+     "cleared_of_all_acceptable": 0.5833333333333334
+    },
+    "bracelet": {
+     "counts": {
+      "caught": 8,
+      "missed": 3,
+      "changed_no_answer": 0,
+      "false_alarm": 7,
+      "cleared": 5,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.5333333333333333,
+     "recall": 0.7272727272727273,
+     "f1": 0.6153846153846154,
+     "false_negative_rate": 0.2727272727272727,
+     "false_positive_rate": 0.5833333333333334,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.7272727272727273,
+     "cleared_of_all_acceptable": 0.4166666666666667
+    }
+   },
+   "by_setting": {
+    "background": {
+     "caught": 17,
+     "missed": 26,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    },
+    "combined": {
+     "caught": 44,
+     "missed": 0,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    }
+   },
+   "peak_memory_mb": 29.724463
+  },
+  "colour": {
+   "pairs": 207,
+   "products": 8,
+   "counts": {
+    "caught": 48,
+    "missed": 39,
+    "changed_no_answer": 0,
+    "false_alarm": 34,
+    "cleared": 62,
+    "acceptable_no_answer": 0
+   },
+   "precision": 0.5853658536585366,
+   "recall": 0.5517241379310345,
+   "f1": 0.5680473372781065,
+   "false_negative_rate": 0.4482758620689655,
+   "false_positive_rate": 0.3541666666666667,
+   "inconclusive_rate": 0.0,
+   "caught_of_all_changed": 0.5517241379310345,
+   "cleared_of_all_acceptable": 0.6458333333333334,
+   "intervals": {
+    "precision": [
+     0.5060185185185185,
+     0.6516976062530533
+    ],
+    "recall": [
+     0.4157303370786517,
+     0.6923780487804877
+    ],
+    "f1": [
+     0.46540880503144655,
+     0.6666666666666666
+    ],
+    "false_negative_rate": [
+     0.3076219512195122,
+     0.5842696629213483
+    ],
+    "false_positive_rate": [
+     0.3125,
+     0.40625
+    ],
+    "inconclusive_rate": [
+     0.0,
+     0.3244156195108769
+    ],
+    "caught_of_all_changed": [
+     0.4157303370786517,
+     0.6923780487804877
+    ],
+    "cleared_of_all_acceptable": [
+     0.59375,
+     0.6875
+    ]
+   },
+   "unjudgeable": {
+    "pairs": 24,
+    "correctly_unanswered": 0.0
+   },
+   "seconds": {
+    "median": 0.03872626699990178,
+    "p95": 0.04448392300005252
+   },
+   "by_category": {
+    "background": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "shadow": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "lighting": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "exposure": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 1,
+     "clear": 7,
+     "none": 0
+    },
+    "colour_correction": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "compression": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "resize": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 0,
+     "clear": 8,
+     "none": 0
+    },
+    "crop": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "movement": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "rotation": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "perspective": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 2,
+     "clear": 6,
+     "none": 0
+    },
+    "combined": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 7,
+     "clear": 1,
+     "none": 0
+    },
+    "missing_stone": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 4,
+     "clear": 4,
+     "none": 0
+    },
+    "extra_stone": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 1,
+     "clear": 4,
+     "none": 0
+    },
+    "stone_shape": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 4,
+     "clear": 4,
+     "none": 0
+    },
+    "stone_size": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 6,
+     "clear": 2,
+     "none": 0
+    },
+    "stone_colour": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 4,
+     "clear": 4,
+     "none": 0
+    },
+    "metal_changed": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "metal_tint": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 6,
+     "clear": 2,
+     "none": 0
+    },
+    "missing_prong": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 3,
+     "clear": 2,
+     "none": 0
+    },
+    "geometry": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 3,
+     "clear": 5,
+     "none": 0
+    },
+    "invented_structure": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 2,
+     "clear": 6,
+     "none": 0
+    },
+    "near_identical_variant": {
+     "truth": "changed",
+     "pairs": 4,
+     "flag": 4,
+     "clear": 0,
+     "none": 0
+    },
+    "occlusion": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "extreme_lighting": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "camera_angle": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "engraving": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 1,
+     "clear": 2,
+     "none": 0
+    },
+    "duplicated_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 1,
+     "clear": 2,
+     "none": 0
+    },
+    "missing_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 1,
+     "clear": 2,
+     "none": 0
+    }
+   },
+   "by_family": {
+    "halo": {
+     "counts": {
+      "caught": 18,
+      "missed": 4,
+      "changed_no_answer": 0,
+      "false_alarm": 8,
+      "cleared": 16,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.6923076923076923,
+     "recall": 0.8181818181818182,
+     "f1": 0.75,
+     "false_negative_rate": 0.18181818181818182,
+     "false_positive_rate": 0.3333333333333333,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.8181818181818182,
+     "cleared_of_all_acceptable": 0.6666666666666666
+    },
+    "eternity": {
+     "counts": {
+      "caught": 8,
+      "missed": 10,
+      "changed_no_answer": 0,
+      "false_alarm": 11,
+      "cleared": 13,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.42105263157894735,
+     "recall": 0.4444444444444444,
+     "f1": 0.43243243243243246,
+     "false_negative_rate": 0.5555555555555556,
+     "false_positive_rate": 0.4583333333333333,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.4444444444444444,
+     "cleared_of_all_acceptable": 0.5416666666666666
+    },
+    "solitaire": {
+     "counts": {
+      "caught": 7,
+      "missed": 5,
+      "changed_no_answer": 0,
+      "false_alarm": 4,
+      "cleared": 8,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.6363636363636364,
+     "recall": 0.5833333333333334,
+     "f1": 0.6086956521739131,
+     "false_negative_rate": 0.4166666666666667,
+     "false_positive_rate": 0.3333333333333333,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.5833333333333334,
+     "cleared_of_all_acceptable": 0.6666666666666666
+    },
+    "pendant": {
+     "counts": {
+      "caught": 3,
+      "missed": 10,
+      "changed_no_answer": 0,
+      "false_alarm": 3,
+      "cleared": 9,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.5,
+     "recall": 0.23076923076923078,
+     "f1": 0.3157894736842105,
+     "false_negative_rate": 0.7692307692307693,
+     "false_positive_rate": 0.25,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.23076923076923078,
+     "cleared_of_all_acceptable": 0.75
+    },
+    "flower": {
+     "counts": {
+      "caught": 6,
+      "missed": 5,
+      "changed_no_answer": 0,
+      "false_alarm": 4,
+      "cleared": 8,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.6,
+     "recall": 0.5454545454545454,
+     "f1": 0.5714285714285714,
+     "false_negative_rate": 0.45454545454545453,
+     "false_positive_rate": 0.3333333333333333,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.5454545454545454,
+     "cleared_of_all_acceptable": 0.6666666666666666
+    },
+    "bracelet": {
+     "counts": {
+      "caught": 6,
+      "missed": 5,
+      "changed_no_answer": 0,
+      "false_alarm": 4,
+      "cleared": 8,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.6,
+     "recall": 0.5454545454545454,
+     "f1": 0.5714285714285714,
+     "false_negative_rate": 0.45454545454545453,
+     "false_positive_rate": 0.3333333333333333,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 0.5454545454545454,
+     "cleared_of_all_acceptable": 0.6666666666666666
+    }
+   },
+   "by_setting": {
+    "background": {
+     "caught": 11,
+     "missed": 32,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    },
+    "combined": {
+     "caught": 37,
+     "missed": 7,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    }
+   },
+   "peak_memory_mb": 50.691038
+  },
+  "always_flag": {
+   "pairs": 207,
+   "products": 8,
+   "counts": {
+    "caught": 87,
+    "missed": 0,
+    "changed_no_answer": 0,
+    "false_alarm": 96,
+    "cleared": 0,
+    "acceptable_no_answer": 0
+   },
+   "precision": 0.47540983606557374,
+   "recall": 1.0,
+   "f1": 0.6444444444444445,
+   "false_negative_rate": 0.0,
+   "false_positive_rate": 1.0,
+   "inconclusive_rate": 0.0,
+   "caught_of_all_changed": 1.0,
+   "cleared_of_all_acceptable": 0.0,
+   "intervals": {
+    "precision": [
+     0.45454545454545453,
+     0.49473684210526314
+    ],
+    "recall": [
+     0.6755843804891231,
+     1.0
+    ],
+    "f1": [
+     0.625,
+     0.6619718309859155
+    ],
+    "false_negative_rate": [
+     0.0,
+     0.3244156195108769
+    ],
+    "false_positive_rate": [
+     0.6755843804891231,
+     1.0
+    ],
+    "inconclusive_rate": [
+     0.0,
+     0.3244156195108769
+    ],
+    "caught_of_all_changed": [
+     0.6755843804891231,
+     1.0
+    ],
+    "cleared_of_all_acceptable": [
+     0.0,
+     0.3244156195108769
+    ]
+   },
+   "unjudgeable": {
+    "pairs": 24,
+    "correctly_unanswered": 0.0
+   },
+   "seconds": {
+    "median": 2.3390002752421424e-06,
+    "p95": 3.022000032615324e-06
+   },
+   "by_category": {
+    "background": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "shadow": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "lighting": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "exposure": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "colour_correction": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "compression": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "resize": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "crop": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "movement": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "rotation": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "perspective": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "combined": {
+     "truth": "acceptable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_stone": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "extra_stone": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 5,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_shape": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_size": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "stone_colour": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "metal_changed": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "metal_tint": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_prong": {
+     "truth": "changed",
+     "pairs": 5,
+     "flag": 5,
+     "clear": 0,
+     "none": 0
+    },
+    "geometry": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "invented_structure": {
+     "truth": "changed",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "near_identical_variant": {
+     "truth": "changed",
+     "pairs": 4,
+     "flag": 4,
+     "clear": 0,
+     "none": 0
+    },
+    "occlusion": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "extreme_lighting": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "camera_angle": {
+     "truth": "unjudgeable",
+     "pairs": 8,
+     "flag": 8,
+     "clear": 0,
+     "none": 0
+    },
+    "engraving": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    },
+    "duplicated_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    },
+    "missing_component": {
+     "truth": "changed",
+     "pairs": 3,
+     "flag": 3,
+     "clear": 0,
+     "none": 0
+    }
+   },
+   "by_family": {
+    "halo": {
+     "counts": {
+      "caught": 22,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 24,
+      "cleared": 0,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.4782608695652174,
+     "recall": 1.0,
+     "f1": 0.6470588235294118,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 1.0,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.0
+    },
+    "eternity": {
+     "counts": {
+      "caught": 18,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 24,
+      "cleared": 0,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.42857142857142855,
+     "recall": 1.0,
+     "f1": 0.6,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 1.0,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.0
+    },
+    "solitaire": {
+     "counts": {
+      "caught": 12,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 12,
+      "cleared": 0,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.5,
+     "recall": 1.0,
+     "f1": 0.6666666666666666,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 1.0,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.0
+    },
+    "pendant": {
+     "counts": {
+      "caught": 13,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 12,
+      "cleared": 0,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.52,
+     "recall": 1.0,
+     "f1": 0.6842105263157895,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 1.0,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.0
+    },
+    "flower": {
+     "counts": {
+      "caught": 11,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 12,
+      "cleared": 0,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.4782608695652174,
+     "recall": 1.0,
+     "f1": 0.6470588235294118,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 1.0,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.0
+    },
+    "bracelet": {
+     "counts": {
+      "caught": 11,
+      "missed": 0,
+      "changed_no_answer": 0,
+      "false_alarm": 12,
+      "cleared": 0,
+      "acceptable_no_answer": 0
+     },
+     "precision": 0.4782608695652174,
+     "recall": 1.0,
+     "f1": 0.6470588235294118,
+     "false_negative_rate": 0.0,
+     "false_positive_rate": 1.0,
+     "inconclusive_rate": 0.0,
+     "caught_of_all_changed": 1.0,
+     "cleared_of_all_acceptable": 0.0
+    }
+   },
+   "by_setting": {
+    "background": {
+     "caught": 43,
+     "missed": 0,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    },
+    "combined": {
+     "caught": 44,
+     "missed": 0,
+     "changed_no_answer": 0,
+     "false_alarm": 0,
+     "cleared": 0,
+     "acceptable_no_answer": 0
+    }
+   },
+   "peak_memory_mb": 0.0
+  }
+ },
+ "answers": {
+  "current": {
+   "R13-background": "clear",
+   "R13-shadow": "clear",
+   "R13-lighting": "flag",
+   "R13-exposure": "clear",
+   "R13-colour_correction": "clear",
+   "R13-compression": "clear",
+   "R13-resize": "clear",
+   "R13-crop": "clear",
+   "R13-movement": "clear",
+   "R13-rotation": "clear",
+   "R13-perspective": "clear",
+   "R13-combined": "clear",
+   "R13-missing_stone": "flag",
+   "R13-extra_stone": "flag",
+   "R13-stone_shape": "flag",
+   "R13-stone_size": "flag",
+   "R13-stone_colour": "flag",
+   "R13-metal_changed": "flag",
+   "R13-metal_tint": "flag",
+   "R13-missing_prong": "flag",
+   "R13-geometry": "flag",
+   "R13-invented_structure": "flag",
+   "R13-near_identical_variant": "none",
+   "R13-occlusion": "none",
+   "R13-extreme_lighting": "flag",
+   "R13-camera_angle": "none",
+   "R14-background": "clear",
+   "R14-shadow": "clear",
+   "R14-lighting": "clear",
+   "R14-exposure": "clear",
+   "R14-colour_correction": "clear",
+   "R14-compression": "clear",
+   "R14-resize": "clear",
+   "R14-crop": "clear",
+   "R14-movement": "clear",
+   "R14-rotation": "clear",
+   "R14-perspective": "clear",
+   "R14-combined": "clear",
+   "R14-missing_stone": "flag",
+   "R14-stone_shape": "flag",
+   "R14-stone_size": "flag",
+   "R14-stone_colour": "flag",
+   "R14-metal_changed": "flag",
+   "R14-metal_tint": "flag",
+   "R14-geometry": "flag",
+   "R14-invented_structure": "flag",
+   "R14-near_identical_variant": "none",
+   "R14-occlusion": "none",
+   "R14-extreme_lighting": "flag",
+   "R14-camera_angle": "none",
+   "R15-background": "clear",
+   "R15-shadow": "clear",
+   "R15-lighting": "clear",
+   "R15-exposure": "clear",
+   "R15-colour_correction": "clear",
+   "R15-compression": "clear",
+   "R15-resize": "clear",
+   "R15-crop": "clear",
+   "R15-movement": "clear",
+   "R15-rotation": "clear",
+   "R15-perspective": "clear",
+   "R15-combined": "clear",
+   "R15-missing_stone": "flag",
+   "R15-extra_stone": "flag",
+   "R15-stone_shape": "flag",
+   "R15-stone_size": "flag",
+   "R15-stone_colour": "flag",
+   "R15-metal_changed": "flag",
+   "R15-metal_tint": "flag",
+   "R15-engraving": "flag",
+   "R15-missing_prong": "flag",
+   "R15-geometry": "flag",
+   "R15-duplicated_component": "flag",
+   "R15-invented_structure": "flag",
+   "R15-occlusion": "none",
+   "R15-extreme_lighting": "none",
+   "R15-camera_angle": "none",
+   "R16-background": "clear",
+   "R16-shadow": "clear",
+   "R16-lighting": "clear",
+   "R16-exposure": "clear",
+   "R16-colour_correction": "clear",
+   "R16-compression": "clear",
+   "R16-resize": "clear",
+   "R16-crop": "clear",
+   "R16-movement": "clear",
+   "R16-rotation": "clear",
+   "R16-perspective": "clear",
+   "R16-combined": "clear",
+   "R16-missing_stone": "flag",
+   "R16-extra_stone": "flag",
+   "R16-stone_shape": "flag",
+   "R16-stone_size": "flag",
+   "R16-stone_colour": "flag",
+   "R16-metal_changed": "flag",
+   "R16-metal_tint": "flag",
+   "R16-engraving": "flag",
+   "R16-missing_prong": "flag",
+   "R16-geometry": "flag",
+   "R16-missing_component": "flag",
+   "R16-duplicated_component": "flag",
+   "R16-invented_structure": "flag",
+   "R16-occlusion": "none",
+   "R16-extreme_lighting": "none",
+   "R16-camera_angle": "none",
+   "R17-background": "clear",
+   "R17-shadow": "clear",
+   "R17-lighting": "clear",
+   "R17-exposure": "clear",
+   "R17-colour_correction": "clear",
+   "R17-compression": "clear",
+   "R17-resize": "clear",
+   "R17-crop": "clear",
+   "R17-movement": "clear",
+   "R17-rotation": "clear",
+   "R17-perspective": "clear",
+   "R17-combined": "clear",
+   "R17-missing_stone": "flag",
+   "R17-extra_stone": "flag",
+   "R17-stone_shape": "flag",
+   "R17-stone_size": "flag",
+   "R17-stone_colour": "flag",
+   "R17-metal_changed": "flag",
+   "R17-metal_tint": "flag",
+   "R17-missing_prong": "flag",
+   "R17-geometry": "flag",
+   "R17-missing_component": "flag",
+   "R17-invented_structure": "clear",
+   "R17-occlusion": "none",
+   "R17-extreme_lighting": "none",
+   "R17-camera_angle": "none",
+   "R18-background": "clear",
+   "R18-shadow": "clear",
+   "R18-lighting": "clear",
+   "R18-exposure": "clear",
+   "R18-colour_correction": "flag",
+   "R18-compression": "clear",
+   "R18-resize": "clear",
+   "R18-crop": "clear",
+   "R18-movement": "clear",
+   "R18-rotation": "clear",
+   "R18-perspective": "clear",
+   "R18-combined": "clear",
+   "R18-missing_stone": "flag",
+   "R18-stone_shape": "flag",
+   "R18-stone_size": "flag",
+   "R18-stone_colour": "flag",
+   "R18-metal_changed": "flag",
+   "R18-metal_tint": "flag",
+   "R18-engraving": "flag",
+   "R18-geometry": "flag",
+   "R18-missing_component": "flag",
+   "R18-duplicated_component": "flag",
+   "R18-invented_structure": "flag",
+   "R18-occlusion": "flag",
+   "R18-extreme_lighting": "none",
+   "R18-camera_angle": "none",
+   "R19-background": "clear",
+   "R19-shadow": "clear",
+   "R19-lighting": "flag",
+   "R19-exposure": "clear",
+   "R19-colour_correction": "clear",
+   "R19-compression": "clear",
+   "R19-resize": "clear",
+   "R19-crop": "clear",
+   "R19-movement": "clear",
+   "R19-rotation": "clear",
+   "R19-perspective": "clear",
+   "R19-combined": "clear",
+   "R19-missing_stone": "flag",
+   "R19-extra_stone": "flag",
+   "R19-stone_shape": "flag",
+   "R19-stone_size": "flag",
+   "R19-stone_colour": "flag",
+   "R19-metal_changed": "flag",
+   "R19-metal_tint": "flag",
+   "R19-missing_prong": "flag",
+   "R19-geometry": "flag",
+   "R19-invented_structure": "flag",
+   "R19-near_identical_variant": "none",
+   "R19-occlusion": "none",
+   "R19-extreme_lighting": "none",
+   "R19-camera_angle": "none",
+   "R20-background": "clear",
+   "R20-shadow": "clear",
+   "R20-lighting": "clear",
+   "R20-exposure": "clear",
+   "R20-colour_correction": "clear",
+   "R20-compression": "clear",
+   "R20-resize": "clear",
+   "R20-crop": "clear",
+   "R20-movement": "clear",
+   "R20-rotation": "clear",
+   "R20-perspective": "clear",
+   "R20-combined": "clear",
+   "R20-missing_stone": "flag",
+   "R20-stone_shape": "flag",
+   "R20-stone_size": "flag",
+   "R20-stone_colour": "flag",
+   "R20-metal_changed": "flag",
+   "R20-metal_tint": "flag",
+   "R20-geometry": "flag",
+   "R20-invented_structure": "flag",
+   "R20-near_identical_variant": "none",
+   "R20-occlusion": "none",
+   "R20-extreme_lighting": "flag",
+   "R20-camera_angle": "none"
+  },
+  "strict": {
+   "R13-background": "clear",
+   "R13-shadow": "clear",
+   "R13-lighting": "flag",
+   "R13-exposure": "flag",
+   "R13-colour_correction": "flag",
+   "R13-compression": "clear",
+   "R13-resize": "clear",
+   "R13-crop": "clear",
+   "R13-movement": "clear",
+   "R13-rotation": "clear",
+   "R13-perspective": "clear",
+   "R13-combined": "clear",
+   "R13-missing_stone": "flag",
+   "R13-extra_stone": "flag",
+   "R13-stone_shape": "flag",
+   "R13-stone_size": "flag",
+   "R13-stone_colour": "flag",
+   "R13-metal_changed": "flag",
+   "R13-metal_tint": "flag",
+   "R13-missing_prong": "flag",
+   "R13-geometry": "flag",
+   "R13-invented_structure": "flag",
+   "R13-near_identical_variant": "none",
+   "R13-occlusion": "none",
+   "R13-extreme_lighting": "flag",
+   "R13-camera_angle": "none",
+   "R14-background": "clear",
+   "R14-shadow": "clear",
+   "R14-lighting": "flag",
+   "R14-exposure": "flag",
+   "R14-colour_correction": "flag",
+   "R14-compression": "clear",
+   "R14-resize": "clear",
+   "R14-crop": "clear",
+   "R14-movement": "clear",
+   "R14-rotation": "clear",
+   "R14-perspective": "clear",
+   "R14-combined": "clear",
+   "R14-missing_stone": "flag",
+   "R14-stone_shape": "flag",
+   "R14-stone_size": "flag",
+   "R14-stone_colour": "flag",
+   "R14-metal_changed": "flag",
+   "R14-metal_tint": "flag",
+   "R14-geometry": "flag",
+   "R14-invented_structure": "flag",
+   "R14-near_identical_variant": "none",
+   "R14-occlusion": "none",
+   "R14-extreme_lighting": "flag",
+   "R14-camera_angle": "none",
+   "R15-background": "clear",
+   "R15-shadow": "clear",
+   "R15-lighting": "flag",
+   "R15-exposure": "flag",
+   "R15-colour_correction": "flag",
+   "R15-compression": "clear",
+   "R15-resize": "clear",
+   "R15-crop": "clear",
+   "R15-movement": "clear",
+   "R15-rotation": "clear",
+   "R15-perspective": "clear",
+   "R15-combined": "clear",
+   "R15-missing_stone": "flag",
+   "R15-extra_stone": "flag",
+   "R15-stone_shape": "flag",
+   "R15-stone_size": "flag",
+   "R15-stone_colour": "flag",
+   "R15-metal_changed": "flag",
+   "R15-metal_tint": "flag",
+   "R15-engraving": "flag",
+   "R15-missing_prong": "flag",
+   "R15-geometry": "flag",
+   "R15-duplicated_component": "flag",
+   "R15-invented_structure": "flag",
+   "R15-occlusion": "none",
+   "R15-extreme_lighting": "none",
+   "R15-camera_angle": "none",
+   "R16-background": "clear",
+   "R16-shadow": "clear",
+   "R16-lighting": "flag",
+   "R16-exposure": "flag",
+   "R16-colour_correction": "flag",
+   "R16-compression": "clear",
+   "R16-resize": "clear",
+   "R16-crop": "clear",
+   "R16-movement": "clear",
+   "R16-rotation": "clear",
+   "R16-perspective": "clear",
+   "R16-combined": "clear",
+   "R16-missing_stone": "flag",
+   "R16-extra_stone": "flag",
+   "R16-stone_shape": "flag",
+   "R16-stone_size": "flag",
+   "R16-stone_colour": "flag",
+   "R16-metal_changed": "flag",
+   "R16-metal_tint": "flag",
+   "R16-engraving": "flag",
+   "R16-missing_prong": "flag",
+   "R16-geometry": "flag",
+   "R16-missing_component": "flag",
+   "R16-duplicated_component": "flag",
+   "R16-invented_structure": "flag",
+   "R16-occlusion": "none",
+   "R16-extreme_lighting": "none",
+   "R16-camera_angle": "none",
+   "R17-background": "clear",
+   "R17-shadow": "clear",
+   "R17-lighting": "clear",
+   "R17-exposure": "flag",
+   "R17-colour_correction": "flag",
+   "R17-compression": "clear",
+   "R17-resize": "clear",
+   "R17-crop": "clear",
+   "R17-movement": "clear",
+   "R17-rotation": "clear",
+   "R17-perspective": "clear",
+   "R17-combined": "clear",
+   "R17-missing_stone": "flag",
+   "R17-extra_stone": "flag",
+   "R17-stone_shape": "flag",
+   "R17-stone_size": "flag",
+   "R17-stone_colour": "flag",
+   "R17-metal_changed": "flag",
+   "R17-metal_tint": "flag",
+   "R17-missing_prong": "flag",
+   "R17-geometry": "flag",
+   "R17-missing_component": "flag",
+   "R17-invented_structure": "clear",
+   "R17-occlusion": "none",
+   "R17-extreme_lighting": "none",
+   "R17-camera_angle": "none",
+   "R18-background": "clear",
+   "R18-shadow": "clear",
+   "R18-lighting": "flag",
+   "R18-exposure": "flag",
+   "R18-colour_correction": "flag",
+   "R18-compression": "clear",
+   "R18-resize": "clear",
+   "R18-crop": "clear",
+   "R18-movement": "clear",
+   "R18-rotation": "clear",
+   "R18-perspective": "clear",
+   "R18-combined": "clear",
+   "R18-missing_stone": "flag",
+   "R18-stone_shape": "flag",
+   "R18-stone_size": "flag",
+   "R18-stone_colour": "flag",
+   "R18-metal_changed": "flag",
+   "R18-metal_tint": "flag",
+   "R18-engraving": "flag",
+   "R18-geometry": "flag",
+   "R18-missing_component": "flag",
+   "R18-duplicated_component": "flag",
+   "R18-invented_structure": "flag",
+   "R18-occlusion": "flag",
+   "R18-extreme_lighting": "none",
+   "R18-camera_angle": "none",
+   "R19-background": "clear",
+   "R19-shadow": "clear",
+   "R19-lighting": "flag",
+   "R19-exposure": "flag",
+   "R19-colour_correction": "flag",
+   "R19-compression": "clear",
+   "R19-resize": "clear",
+   "R19-crop": "clear",
+   "R19-movement": "clear",
+   "R19-rotation": "clear",
+   "R19-perspective": "clear",
+   "R19-combined": "clear",
+   "R19-missing_stone": "flag",
+   "R19-extra_stone": "flag",
+   "R19-stone_shape": "flag",
+   "R19-stone_size": "flag",
+   "R19-stone_colour": "flag",
+   "R19-metal_changed": "flag",
+   "R19-metal_tint": "flag",
+   "R19-missing_prong": "flag",
+   "R19-geometry": "flag",
+   "R19-invented_structure": "flag",
+   "R19-near_identical_variant": "none",
+   "R19-occlusion": "none",
+   "R19-extreme_lighting": "none",
+   "R19-camera_angle": "none",
+   "R20-background": "clear",
+   "R20-shadow": "clear",
+   "R20-lighting": "flag",
+   "R20-exposure": "flag",
+   "R20-colour_correction": "flag",
+   "R20-compression": "clear",
+   "R20-resize": "clear",
+   "R20-crop": "clear",
+   "R20-movement": "clear",
+   "R20-rotation": "clear",
+   "R20-perspective": "clear",
+   "R20-combined": "clear",
+   "R20-missing_stone": "flag",
+   "R20-stone_shape": "flag",
+   "R20-stone_size": "flag",
+   "R20-stone_colour": "flag",
+   "R20-metal_changed": "flag",
+   "R20-metal_tint": "flag",
+   "R20-geometry": "flag",
+   "R20-invented_structure": "flag",
+   "R20-near_identical_variant": "none",
+   "R20-occlusion": "none",
+   "R20-extreme_lighting": "flag",
+   "R20-camera_angle": "none"
+  },
+  "unaligned": {
+   "R13-background": "clear",
+   "R13-shadow": "clear",
+   "R13-lighting": "clear",
+   "R13-exposure": "clear",
+   "R13-colour_correction": "clear",
+   "R13-compression": "flag",
+   "R13-resize": "none",
+   "R13-crop": "none",
+   "R13-movement": "flag",
+   "R13-rotation": "flag",
+   "R13-perspective": "flag",
+   "R13-combined": "flag",
+   "R13-missing_stone": "flag",
+   "R13-extra_stone": "flag",
+   "R13-stone_shape": "flag",
+   "R13-stone_size": "flag",
+   "R13-stone_colour": "flag",
+   "R13-metal_changed": "flag",
+   "R13-metal_tint": "flag",
+   "R13-missing_prong": "flag",
+   "R13-geometry": "flag",
+   "R13-invented_structure": "flag",
+   "R13-near_identical_variant": "flag",
+   "R13-occlusion": "flag",
+   "R13-extreme_lighting": "flag",
+   "R13-camera_angle": "flag",
+   "R14-background": "flag",
+   "R14-shadow": "flag",
+   "R14-lighting": "flag",
+   "R14-exposure": "flag",
+   "R14-colour_correction": "flag",
+   "R14-compression": "flag",
+   "R14-resize": "none",
+   "R14-crop": "none",
+   "R14-movement": "flag",
+   "R14-rotation": "flag",
+   "R14-perspective": "flag",
+   "R14-combined": "flag",
+   "R14-missing_stone": "flag",
+   "R14-stone_shape": "flag",
+   "R14-stone_size": "flag",
+   "R14-stone_colour": "flag",
+   "R14-metal_changed": "flag",
+   "R14-metal_tint": "clear",
+   "R14-geometry": "flag",
+   "R14-invented_structure": "flag",
+   "R14-near_identical_variant": "flag",
+   "R14-occlusion": "flag",
+   "R14-extreme_lighting": "flag",
+   "R14-camera_angle": "flag",
+   "R15-background": "flag",
+   "R15-shadow": "flag",
+   "R15-lighting": "flag",
+   "R15-exposure": "flag",
+   "R15-colour_correction": "flag",
+   "R15-compression": "flag",
+   "R15-resize": "none",
+   "R15-crop": "none",
+   "R15-movement": "flag",
+   "R15-rotation": "flag",
+   "R15-perspective": "flag",
+   "R15-combined": "flag",
+   "R15-missing_stone": "flag",
+   "R15-extra_stone": "flag",
+   "R15-stone_shape": "flag",
+   "R15-stone_size": "flag",
+   "R15-stone_colour": "flag",
+   "R15-metal_changed": "flag",
+   "R15-metal_tint": "flag",
+   "R15-engraving": "flag",
+   "R15-missing_prong": "flag",
+   "R15-geometry": "flag",
+   "R15-duplicated_component": "flag",
+   "R15-invented_structure": "flag",
+   "R15-occlusion": "flag",
+   "R15-extreme_lighting": "flag",
+   "R15-camera_angle": "flag",
+   "R16-background": "clear",
+   "R16-shadow": "flag",
+   "R16-lighting": "flag",
+   "R16-exposure": "flag",
+   "R16-colour_correction": "flag",
+   "R16-compression": "flag",
+   "R16-resize": "none",
+   "R16-crop": "none",
+   "R16-movement": "flag",
+   "R16-rotation": "flag",
+   "R16-perspective": "flag",
+   "R16-combined": "flag",
+   "R16-missing_stone": "flag",
+   "R16-extra_stone": "flag",
+   "R16-stone_shape": "flag",
+   "R16-stone_size": "flag",
+   "R16-stone_colour": "flag",
+   "R16-metal_changed": "flag",
+   "R16-metal_tint": "clear",
+   "R16-engraving": "flag",
+   "R16-missing_prong": "flag",
+   "R16-geometry": "flag",
+   "R16-missing_component": "flag",
+   "R16-duplicated_component": "flag",
+   "R16-invented_structure": "flag",
+   "R16-occlusion": "flag",
+   "R16-extreme_lighting": "flag",
+   "R16-camera_angle": "flag",
+   "R17-background": "clear",
+   "R17-shadow": "clear",
+   "R17-lighting": "flag",
+   "R17-exposure": "flag",
+   "R17-colour_correction": "flag",
+   "R17-compression": "flag",
+   "R17-resize": "none",
+   "R17-crop": "none",
+   "R17-movement": "flag",
+   "R17-rotation": "flag",
+   "R17-perspective": "flag",
+   "R17-combined": "flag",
+   "R17-missing_stone": "flag",
+   "R17-extra_stone": "flag",
+   "R17-stone_shape": "flag",
+   "R17-stone_size": "flag",
+   "R17-stone_colour": "flag",
+   "R17-metal_changed": "flag",
+   "R17-metal_tint": "flag",
+   "R17-missing_prong": "flag",
+   "R17-geometry": "flag",
+   "R17-missing_component": "flag",
+   "R17-invented_structure": "flag",
+   "R17-occlusion": "flag",
+   "R17-extreme_lighting": "flag",
+   "R17-camera_angle": "flag",
+   "R18-background": "flag",
+   "R18-shadow": "flag",
+   "R18-lighting": "flag",
+   "R18-exposure": "flag",
+   "R18-colour_correction": "flag",
+   "R18-compression": "flag",
+   "R18-resize": "none",
+   "R18-crop": "none",
+   "R18-movement": "flag",
+   "R18-rotation": "flag",
+   "R18-perspective": "flag",
+   "R18-combined": "flag",
+   "R18-missing_stone": "flag",
+   "R18-stone_shape": "flag",
+   "R18-stone_size": "flag",
+   "R18-stone_colour": "flag",
+   "R18-metal_changed": "flag",
+   "R18-metal_tint": "flag",
+   "R18-engraving": "flag",
+   "R18-geometry": "flag",
+   "R18-missing_component": "flag",
+   "R18-duplicated_component": "flag",
+   "R18-invented_structure": "flag",
+   "R18-occlusion": "flag",
+   "R18-extreme_lighting": "flag",
+   "R18-camera_angle": "flag",
+   "R19-background": "clear",
+   "R19-shadow": "clear",
+   "R19-lighting": "clear",
+   "R19-exposure": "clear",
+   "R19-colour_correction": "clear",
+   "R19-compression": "flag",
+   "R19-resize": "none",
+   "R19-crop": "none",
+   "R19-movement": "flag",
+   "R19-rotation": "flag",
+   "R19-perspective": "flag",
+   "R19-combined": "flag",
+   "R19-missing_stone": "flag",
+   "R19-extra_stone": "flag",
+   "R19-stone_shape": "flag",
+   "R19-stone_size": "flag",
+   "R19-stone_colour": "flag",
+   "R19-metal_changed": "flag",
+   "R19-metal_tint": "flag",
+   "R19-missing_prong": "flag",
+   "R19-geometry": "flag",
+   "R19-invented_structure": "flag",
+   "R19-near_identical_variant": "flag",
+   "R19-occlusion": "flag",
+   "R19-extreme_lighting": "flag",
+   "R19-camera_angle": "flag",
+   "R20-background": "flag",
+   "R20-shadow": "flag",
+   "R20-lighting": "flag",
+   "R20-exposure": "flag",
+   "R20-colour_correction": "flag",
+   "R20-compression": "flag",
+   "R20-resize": "none",
+   "R20-crop": "none",
+   "R20-movement": "flag",
+   "R20-rotation": "flag",
+   "R20-perspective": "flag",
+   "R20-combined": "flag",
+   "R20-missing_stone": "flag",
+   "R20-stone_shape": "flag",
+   "R20-stone_size": "flag",
+   "R20-stone_colour": "flag",
+   "R20-metal_changed": "flag",
+   "R20-metal_tint": "clear",
+   "R20-geometry": "flag",
+   "R20-invented_structure": "flag",
+   "R20-near_identical_variant": "flag",
+   "R20-occlusion": "flag",
+   "R20-extreme_lighting": "flag",
+   "R20-camera_angle": "flag"
+  },
+  "ssim": {
+   "R13-background": "clear",
+   "R13-shadow": "clear",
+   "R13-lighting": "clear",
+   "R13-exposure": "clear",
+   "R13-colour_correction": "clear",
+   "R13-compression": "clear",
+   "R13-resize": "clear",
+   "R13-crop": "flag",
+   "R13-movement": "flag",
+   "R13-rotation": "flag",
+   "R13-perspective": "flag",
+   "R13-combined": "flag",
+   "R13-missing_stone": "flag",
+   "R13-extra_stone": "clear",
+   "R13-stone_shape": "flag",
+   "R13-stone_size": "flag",
+   "R13-stone_colour": "flag",
+   "R13-metal_changed": "clear",
+   "R13-metal_tint": "flag",
+   "R13-missing_prong": "flag",
+   "R13-geometry": "flag",
+   "R13-invented_structure": "flag",
+   "R13-near_identical_variant": "flag",
+   "R13-occlusion": "flag",
+   "R13-extreme_lighting": "flag",
+   "R13-camera_angle": "flag",
+   "R14-background": "clear",
+   "R14-shadow": "clear",
+   "R14-lighting": "clear",
+   "R14-exposure": "clear",
+   "R14-colour_correction": "clear",
+   "R14-compression": "flag",
+   "R14-resize": "flag",
+   "R14-crop": "flag",
+   "R14-movement": "flag",
+   "R14-rotation": "flag",
+   "R14-perspective": "flag",
+   "R14-combined": "flag",
+   "R14-missing_stone": "flag",
+   "R14-stone_shape": "clear",
+   "R14-stone_size": "flag",
+   "R14-stone_colour": "clear",
+   "R14-metal_changed": "flag",
+   "R14-metal_tint": "clear",
+   "R14-geometry": "flag",
+   "R14-invented_structure": "clear",
+   "R14-near_identical_variant": "flag",
+   "R14-occlusion": "flag",
+   "R14-extreme_lighting": "flag",
+   "R14-camera_angle": "flag",
+   "R15-background": "clear",
+   "R15-shadow": "clear",
+   "R15-lighting": "clear",
+   "R15-exposure": "clear",
+   "R15-colour_correction": "clear",
+   "R15-compression": "flag",
+   "R15-resize": "flag",
+   "R15-crop": "flag",
+   "R15-movement": "flag",
+   "R15-rotation": "flag",
+   "R15-perspective": "flag",
+   "R15-combined": "flag",
+   "R15-missing_stone": "flag",
+   "R15-extra_stone": "clear",
+   "R15-stone_shape": "flag",
+   "R15-stone_size": "flag",
+   "R15-stone_colour": "flag",
+   "R15-metal_changed": "flag",
+   "R15-metal_tint": "flag",
+   "R15-engraving": "clear",
+   "R15-missing_prong": "flag",
+   "R15-geometry": "flag",
+   "R15-duplicated_component": "clear",
+   "R15-invented_structure": "flag",
+   "R15-occlusion": "flag",
+   "R15-extreme_lighting": "flag",
+   "R15-camera_angle": "flag",
+   "R16-background": "clear",
+   "R16-shadow": "clear",
+   "R16-lighting": "clear",
+   "R16-exposure": "clear",
+   "R16-colour_correction": "clear",
+   "R16-compression": "clear",
+   "R16-resize": "flag",
+   "R16-crop": "flag",
+   "R16-movement": "flag",
+   "R16-rotation": "flag",
+   "R16-perspective": "flag",
+   "R16-combined": "flag",
+   "R16-missing_stone": "clear",
+   "R16-extra_stone": "flag",
+   "R16-stone_shape": "flag",
+   "R16-stone_size": "flag",
+   "R16-stone_colour": "clear",
+   "R16-metal_changed": "flag",
+   "R16-metal_tint": "clear",
+   "R16-engraving": "flag",
+   "R16-missing_prong": "clear",
+   "R16-geometry": "flag",
+   "R16-missing_component": "flag",
+   "R16-duplicated_component": "flag",
+   "R16-invented_structure": "clear",
+   "R16-occlusion": "flag",
+   "R16-extreme_lighting": "flag",
+   "R16-camera_angle": "flag",
+   "R17-background": "clear",
+   "R17-shadow": "clear",
+   "R17-lighting": "clear",
+   "R17-exposure": "clear",
+   "R17-colour_correction": "clear",
+   "R17-compression": "clear",
+   "R17-resize": "clear",
+   "R17-crop": "flag",
+   "R17-movement": "flag",
+   "R17-rotation": "flag",
+   "R17-perspective": "flag",
+   "R17-combined": "flag",
+   "R17-missing_stone": "flag",
+   "R17-extra_stone": "clear",
+   "R17-stone_shape": "flag",
+   "R17-stone_size": "flag",
+   "R17-stone_colour": "flag",
+   "R17-metal_changed": "clear",
+   "R17-metal_tint": "flag",
+   "R17-missing_prong": "flag",
+   "R17-geometry": "flag",
+   "R17-missing_component": "flag",
+   "R17-invented_structure": "flag",
+   "R17-occlusion": "flag",
+   "R17-extreme_lighting": "flag",
+   "R17-camera_angle": "flag",
+   "R18-background": "clear",
+   "R18-shadow": "clear",
+   "R18-lighting": "clear",
+   "R18-exposure": "clear",
+   "R18-colour_correction": "clear",
+   "R18-compression": "flag",
+   "R18-resize": "flag",
+   "R18-crop": "flag",
+   "R18-movement": "flag",
+   "R18-rotation": "flag",
+   "R18-perspective": "flag",
+   "R18-combined": "flag",
+   "R18-missing_stone": "flag",
+   "R18-stone_shape": "flag",
+   "R18-stone_size": "flag",
+   "R18-stone_colour": "clear",
+   "R18-metal_changed": "flag",
+   "R18-metal_tint": "clear",
+   "R18-engraving": "flag",
+   "R18-geometry": "flag",
+   "R18-missing_component": "flag",
+   "R18-duplicated_component": "flag",
+   "R18-invented_structure": "clear",
+   "R18-occlusion": "flag",
+   "R18-extreme_lighting": "flag",
+   "R18-camera_angle": "flag",
+   "R19-background": "clear",
+   "R19-shadow": "clear",
+   "R19-lighting": "clear",
+   "R19-exposure": "clear",
+   "R19-colour_correction": "clear",
+   "R19-compression": "clear",
+   "R19-resize": "clear",
+   "R19-crop": "flag",
+   "R19-movement": "flag",
+   "R19-rotation": "flag",
+   "R19-perspective": "flag",
+   "R19-combined": "flag",
+   "R19-missing_stone": "flag",
+   "R19-extra_stone": "clear",
+   "R19-stone_shape": "flag",
+   "R19-stone_size": "flag",
+   "R19-stone_colour": "flag",
+   "R19-metal_changed": "clear",
+   "R19-metal_tint": "flag",
+   "R19-missing_prong": "flag",
+   "R19-geometry": "flag",
+   "R19-invented_structure": "flag",
+   "R19-near_identical_variant": "flag",
+   "R19-occlusion": "flag",
+   "R19-extreme_lighting": "flag",
+   "R19-camera_angle": "flag",
+   "R20-background": "clear",
+   "R20-shadow": "clear",
+   "R20-lighting": "clear",
+   "R20-exposure": "clear",
+   "R20-colour_correction": "clear",
+   "R20-compression": "clear",
+   "R20-resize": "flag",
+   "R20-crop": "flag",
+   "R20-movement": "flag",
+   "R20-rotation": "flag",
+   "R20-perspective": "flag",
+   "R20-combined": "flag",
+   "R20-missing_stone": "clear",
+   "R20-stone_shape": "clear",
+   "R20-stone_size": "flag",
+   "R20-stone_colour": "clear",
+   "R20-metal_changed": "flag",
+   "R20-metal_tint": "clear",
+   "R20-geometry": "flag",
+   "R20-invented_structure": "clear",
+   "R20-near_identical_variant": "flag",
+   "R20-occlusion": "flag",
+   "R20-extreme_lighting": "flag",
+   "R20-camera_angle": "flag"
+  },
+  "colour": {
+   "R13-background": "clear",
+   "R13-shadow": "clear",
+   "R13-lighting": "clear",
+   "R13-exposure": "clear",
+   "R13-colour_correction": "clear",
+   "R13-compression": "clear",
+   "R13-resize": "clear",
+   "R13-crop": "flag",
+   "R13-movement": "flag",
+   "R13-rotation": "flag",
+   "R13-perspective": "clear",
+   "R13-combined": "flag",
+   "R13-missing_stone": "flag",
+   "R13-extra_stone": "clear",
+   "R13-stone_shape": "flag",
+   "R13-stone_size": "flag",
+   "R13-stone_colour": "flag",
+   "R13-metal_changed": "flag",
+   "R13-metal_tint": "flag",
+   "R13-missing_prong": "flag",
+   "R13-geometry": "clear",
+   "R13-invented_structure": "flag",
+   "R13-near_identical_variant": "flag",
+   "R13-occlusion": "flag",
+   "R13-extreme_lighting": "flag",
+   "R13-camera_angle": "flag",
+   "R14-background": "clear",
+   "R14-shadow": "clear",
+   "R14-lighting": "clear",
+   "R14-exposure": "clear",
+   "R14-colour_correction": "clear",
+   "R14-compression": "clear",
+   "R14-resize": "clear",
+   "R14-crop": "flag",
+   "R14-movement": "flag",
+   "R14-rotation": "flag",
+   "R14-perspective": "flag",
+   "R14-combined": "flag",
+   "R14-missing_stone": "clear",
+   "R14-stone_shape": "clear",
+   "R14-stone_size": "flag",
+   "R14-stone_colour": "clear",
+   "R14-metal_changed": "flag",
+   "R14-metal_tint": "clear",
+   "R14-geometry": "flag",
+   "R14-invented_structure": "clear",
+   "R14-near_identical_variant": "flag",
+   "R14-occlusion": "flag",
+   "R14-extreme_lighting": "flag",
+   "R14-camera_angle": "flag",
+   "R15-background": "clear",
+   "R15-shadow": "clear",
+   "R15-lighting": "clear",
+   "R15-exposure": "clear",
+   "R15-colour_correction": "clear",
+   "R15-compression": "clear",
+   "R15-resize": "clear",
+   "R15-crop": "flag",
+   "R15-movement": "flag",
+   "R15-rotation": "flag",
+   "R15-perspective": "clear",
+   "R15-combined": "flag",
+   "R15-missing_stone": "flag",
+   "R15-extra_stone": "clear",
+   "R15-stone_shape": "flag",
+   "R15-stone_size": "flag",
+   "R15-stone_colour": "flag",
+   "R15-metal_changed": "flag",
+   "R15-metal_tint": "flag",
+   "R15-engraving": "clear",
+   "R15-missing_prong": "flag",
+   "R15-geometry": "clear",
+   "R15-duplicated_component": "clear",
+   "R15-invented_structure": "clear",
+   "R15-occlusion": "flag",
+   "R15-extreme_lighting": "flag",
+   "R15-camera_angle": "flag",
+   "R16-background": "clear",
+   "R16-shadow": "clear",
+   "R16-lighting": "clear",
+   "R16-exposure": "clear",
+   "R16-colour_correction": "clear",
+   "R16-compression": "clear",
+   "R16-resize": "clear",
+   "R16-crop": "flag",
+   "R16-movement": "flag",
+   "R16-rotation": "flag",
+   "R16-perspective": "clear",
+   "R16-combined": "clear",
+   "R16-missing_stone": "clear",
+   "R16-extra_stone": "flag",
+   "R16-stone_shape": "clear",
+   "R16-stone_size": "clear",
+   "R16-stone_colour": "clear",
+   "R16-metal_changed": "flag",
+   "R16-metal_tint": "flag",
+   "R16-engraving": "clear",
+   "R16-missing_prong": "clear",
+   "R16-geometry": "clear",
+   "R16-missing_component": "clear",
+   "R16-duplicated_component": "clear",
+   "R16-invented_structure": "clear",
+   "R16-occlusion": "flag",
+   "R16-extreme_lighting": "flag",
+   "R16-camera_angle": "flag",
+   "R17-background": "clear",
+   "R17-shadow": "clear",
+   "R17-lighting": "clear",
+   "R17-exposure": "clear",
+   "R17-colour_correction": "clear",
+   "R17-compression": "clear",
+   "R17-resize": "clear",
+   "R17-crop": "flag",
+   "R17-movement": "flag",
+   "R17-rotation": "flag",
+   "R17-perspective": "clear",
+   "R17-combined": "flag",
+   "R17-missing_stone": "flag",
+   "R17-extra_stone": "clear",
+   "R17-stone_shape": "flag",
+   "R17-stone_size": "clear",
+   "R17-stone_colour": "flag",
+   "R17-metal_changed": "flag",
+   "R17-metal_tint": "flag",
+   "R17-missing_prong": "clear",
+   "R17-geometry": "clear",
+   "R17-missing_component": "flag",
+   "R17-invented_structure": "clear",
+   "R17-occlusion": "flag",
+   "R17-extreme_lighting": "flag",
+   "R17-camera_angle": "flag",
+   "R18-background": "clear",
+   "R18-shadow": "clear",
+   "R18-lighting": "clear",
+   "R18-exposure": "clear",
+   "R18-colour_correction": "clear",
+   "R18-compression": "clear",
+   "R18-resize": "clear",
+   "R18-crop": "flag",
+   "R18-movement": "flag",
+   "R18-rotation": "flag",
+   "R18-perspective": "clear",
+   "R18-combined": "flag",
+   "R18-missing_stone": "clear",
+   "R18-stone_shape": "clear",
+   "R18-stone_size": "flag",
+   "R18-stone_colour": "clear",
+   "R18-metal_changed": "flag",
+   "R18-metal_tint": "flag",
+   "R18-engraving": "flag",
+   "R18-geometry": "flag",
+   "R18-missing_component": "clear",
+   "R18-duplicated_component": "flag",
+   "R18-invented_structure": "clear",
+   "R18-occlusion": "flag",
+   "R18-extreme_lighting": "flag",
+   "R18-camera_angle": "flag",
+   "R19-background": "clear",
+   "R19-shadow": "clear",
+   "R19-lighting": "clear",
+   "R19-exposure": "clear",
+   "R19-colour_correction": "clear",
+   "R19-compression": "clear",
+   "R19-resize": "clear",
+   "R19-crop": "flag",
+   "R19-movement": "flag",
+   "R19-rotation": "flag",
+   "R19-perspective": "clear",
+   "R19-combined": "flag",
+   "R19-missing_stone": "flag",
+   "R19-extra_stone": "clear",
+   "R19-stone_shape": "flag",
+   "R19-stone_size": "flag",
+   "R19-stone_colour": "flag",
+   "R19-metal_changed": "flag",
+   "R19-metal_tint": "flag",
+   "R19-missing_prong": "flag",
+   "R19-geometry": "clear",
+   "R19-invented_structure": "flag",
+   "R19-near_identical_variant": "flag",
+   "R19-occlusion": "flag",
+   "R19-extreme_lighting": "flag",
+   "R19-camera_angle": "flag",
+   "R20-background": "clear",
+   "R20-shadow": "clear",
+   "R20-lighting": "clear",
+   "R20-exposure": "flag",
+   "R20-colour_correction": "clear",
+   "R20-compression": "clear",
+   "R20-resize": "clear",
+   "R20-crop": "flag",
+   "R20-movement": "flag",
+   "R20-rotation": "flag",
+   "R20-perspective": "flag",
+   "R20-combined": "flag",
+   "R20-missing_stone": "clear",
+   "R20-stone_shape": "clear",
+   "R20-stone_size": "flag",
+   "R20-stone_colour": "clear",
+   "R20-metal_changed": "flag",
+   "R20-metal_tint": "clear",
+   "R20-geometry": "flag",
+   "R20-invented_structure": "clear",
+   "R20-near_identical_variant": "flag",
+   "R20-occlusion": "flag",
+   "R20-extreme_lighting": "flag",
+   "R20-camera_angle": "flag"
+  },
+  "always_flag": {
+   "R13-background": "flag",
+   "R13-shadow": "flag",
+   "R13-lighting": "flag",
+   "R13-exposure": "flag",
+   "R13-colour_correction": "flag",
+   "R13-compression": "flag",
+   "R13-resize": "flag",
+   "R13-crop": "flag",
+   "R13-movement": "flag",
+   "R13-rotation": "flag",
+   "R13-perspective": "flag",
+   "R13-combined": "flag",
+   "R13-missing_stone": "flag",
+   "R13-extra_stone": "flag",
+   "R13-stone_shape": "flag",
+   "R13-stone_size": "flag",
+   "R13-stone_colour": "flag",
+   "R13-metal_changed": "flag",
+   "R13-metal_tint": "flag",
+   "R13-missing_prong": "flag",
+   "R13-geometry": "flag",
+   "R13-invented_structure": "flag",
+   "R13-near_identical_variant": "flag",
+   "R13-occlusion": "flag",
+   "R13-extreme_lighting": "flag",
+   "R13-camera_angle": "flag",
+   "R14-background": "flag",
+   "R14-shadow": "flag",
+   "R14-lighting": "flag",
+   "R14-exposure": "flag",
+   "R14-colour_correction": "flag",
+   "R14-compression": "flag",
+   "R14-resize": "flag",
+   "R14-crop": "flag",
+   "R14-movement": "flag",
+   "R14-rotation": "flag",
+   "R14-perspective": "flag",
+   "R14-combined": "flag",
+   "R14-missing_stone": "flag",
+   "R14-stone_shape": "flag",
+   "R14-stone_size": "flag",
+   "R14-stone_colour": "flag",
+   "R14-metal_changed": "flag",
+   "R14-metal_tint": "flag",
+   "R14-geometry": "flag",
+   "R14-invented_structure": "flag",
+   "R14-near_identical_variant": "flag",
+   "R14-occlusion": "flag",
+   "R14-extreme_lighting": "flag",
+   "R14-camera_angle": "flag",
+   "R15-background": "flag",
+   "R15-shadow": "flag",
+   "R15-lighting": "flag",
+   "R15-exposure": "flag",
+   "R15-colour_correction": "flag",
+   "R15-compression": "flag",
+   "R15-resize": "flag",
+   "R15-crop": "flag",
+   "R15-movement": "flag",
+   "R15-rotation": "flag",
+   "R15-perspective": "flag",
+   "R15-combined": "flag",
+   "R15-missing_stone": "flag",
+   "R15-extra_stone": "flag",
+   "R15-stone_shape": "flag",
+   "R15-stone_size": "flag",
+   "R15-stone_colour": "flag",
+   "R15-metal_changed": "flag",
+   "R15-metal_tint": "flag",
+   "R15-engraving": "flag",
+   "R15-missing_prong": "flag",
+   "R15-geometry": "flag",
+   "R15-duplicated_component": "flag",
+   "R15-invented_structure": "flag",
+   "R15-occlusion": "flag",
+   "R15-extreme_lighting": "flag",
+   "R15-camera_angle": "flag",
+   "R16-background": "flag",
+   "R16-shadow": "flag",
+   "R16-lighting": "flag",
+   "R16-exposure": "flag",
+   "R16-colour_correction": "flag",
+   "R16-compression": "flag",
+   "R16-resize": "flag",
+   "R16-crop": "flag",
+   "R16-movement": "flag",
+   "R16-rotation": "flag",
+   "R16-perspective": "flag",
+   "R16-combined": "flag",
+   "R16-missing_stone": "flag",
+   "R16-extra_stone": "flag",
+   "R16-stone_shape": "flag",
+   "R16-stone_size": "flag",
+   "R16-stone_colour": "flag",
+   "R16-metal_changed": "flag",
+   "R16-metal_tint": "flag",
+   "R16-engraving": "flag",
+   "R16-missing_prong": "flag",
+   "R16-geometry": "flag",
+   "R16-missing_component": "flag",
+   "R16-duplicated_component": "flag",
+   "R16-invented_structure": "flag",
+   "R16-occlusion": "flag",
+   "R16-extreme_lighting": "flag",
+   "R16-camera_angle": "flag",
+   "R17-background": "flag",
+   "R17-shadow": "flag",
+   "R17-lighting": "flag",
+   "R17-exposure": "flag",
+   "R17-colour_correction": "flag",
+   "R17-compression": "flag",
+   "R17-resize": "flag",
+   "R17-crop": "flag",
+   "R17-movement": "flag",
+   "R17-rotation": "flag",
+   "R17-perspective": "flag",
+   "R17-combined": "flag",
+   "R17-missing_stone": "flag",
+   "R17-extra_stone": "flag",
+   "R17-stone_shape": "flag",
+   "R17-stone_size": "flag",
+   "R17-stone_colour": "flag",
+   "R17-metal_changed": "flag",
+   "R17-metal_tint": "flag",
+   "R17-missing_prong": "flag",
+   "R17-geometry": "flag",
+   "R17-missing_component": "flag",
+   "R17-invented_structure": "flag",
+   "R17-occlusion": "flag",
+   "R17-extreme_lighting": "flag",
+   "R17-camera_angle": "flag",
+   "R18-background": "flag",
+   "R18-shadow": "flag",
+   "R18-lighting": "flag",
+   "R18-exposure": "flag",
+   "R18-colour_correction": "flag",
+   "R18-compression": "flag",
+   "R18-resize": "flag",
+   "R18-crop": "flag",
+   "R18-movement": "flag",
+   "R18-rotation": "flag",
+   "R18-perspective": "flag",
+   "R18-combined": "flag",
+   "R18-missing_stone": "flag",
+   "R18-stone_shape": "flag",
+   "R18-stone_size": "flag",
+   "R18-stone_colour": "flag",
+   "R18-metal_changed": "flag",
+   "R18-metal_tint": "flag",
+   "R18-engraving": "flag",
+   "R18-geometry": "flag",
+   "R18-missing_component": "flag",
+   "R18-duplicated_component": "flag",
+   "R18-invented_structure": "flag",
+   "R18-occlusion": "flag",
+   "R18-extreme_lighting": "flag",
+   "R18-camera_angle": "flag",
+   "R19-background": "flag",
+   "R19-shadow": "flag",
+   "R19-lighting": "flag",
+   "R19-exposure": "flag",
+   "R19-colour_correction": "flag",
+   "R19-compression": "flag",
+   "R19-resize": "flag",
+   "R19-crop": "flag",
+   "R19-movement": "flag",
+   "R19-rotation": "flag",
+   "R19-perspective": "flag",
+   "R19-combined": "flag",
+   "R19-missing_stone": "flag",
+   "R19-extra_stone": "flag",
+   "R19-stone_shape": "flag",
+   "R19-stone_size": "flag",
+   "R19-stone_colour": "flag",
+   "R19-metal_changed": "flag",
+   "R19-metal_tint": "flag",
+   "R19-missing_prong": "flag",
+   "R19-geometry": "flag",
+   "R19-invented_structure": "flag",
+   "R19-near_identical_variant": "flag",
+   "R19-occlusion": "flag",
+   "R19-extreme_lighting": "flag",
+   "R19-camera_angle": "flag",
+   "R20-background": "flag",
+   "R20-shadow": "flag",
+   "R20-lighting": "flag",
+   "R20-exposure": "flag",
+   "R20-colour_correction": "flag",
+   "R20-compression": "flag",
+   "R20-resize": "flag",
+   "R20-crop": "flag",
+   "R20-movement": "flag",
+   "R20-rotation": "flag",
+   "R20-perspective": "flag",
+   "R20-combined": "flag",
+   "R20-missing_stone": "flag",
+   "R20-stone_shape": "flag",
+   "R20-stone_size": "flag",
+   "R20-stone_colour": "flag",
+   "R20-metal_changed": "flag",
+   "R20-metal_tint": "flag",
+   "R20-geometry": "flag",
+   "R20-invented_structure": "flag",
+   "R20-near_identical_variant": "flag",
+   "R20-occlusion": "flag",
+   "R20-extreme_lighting": "flag",
+   "R20-camera_angle": "flag"
+  }
+ }
+}

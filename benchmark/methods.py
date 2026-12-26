@@ -3,15 +3,21 @@ import numpy as np
 from PIL import Image
 
 from fidelity import NotComparable, compare, lab, similarity
+from tone import STRICT, ColourLimits
 
 
-def current(original, edit, align=True):
+def current(original, edit, align=True, limits=ColourLimits()):
     """The released checker, with its own limits."""
     try:
-        result = compare(original, edit, align=align)[0]
+        result = compare(original, edit, align=align, limits=limits)[0]
     except NotComparable:
         return "none", None
     return {"NO CHANGE FOUND": "clear", "INCONCLUSIVE": "none"}.get(result["result"], "flag"), None
+
+
+def strict(original, edit):
+    """Strict colour mode. Here the lighting, exposure and colour correction pairs should be flagged."""
+    return current(original, edit, limits=STRICT)
 
 
 def unaligned(original, edit):
@@ -42,7 +48,7 @@ def always_flag(original, edit):
     return "flag", None
 
 
-METHODS = dict(current=current, unaligned=unaligned, ssim=ssim, colour=colour, always_flag=always_flag)
+METHODS = dict(current=current, strict=strict, unaligned=unaligned, ssim=ssim, colour=colour, always_flag=always_flag)
 TUNED = ("ssim", "colour")
 
 

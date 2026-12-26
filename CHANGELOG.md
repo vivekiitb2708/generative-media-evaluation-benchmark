@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0 · Unreleased
+
+Colour limits can now be tightened for clients who allow little or no colour change. Default results are the same as in 0.13.
+
+### Added
+
+- `--strict-colour` permits no exposure, white-balance or lighting change.
+- `--allow-exposure` and `--allow-white-balance` set limits between strict and the defaults. Looser limits are refused.
+- Reports state the limits used, and the JSON has a `colour_limits` field.
+- The benchmark also measures strict mode.
+
+The browser page still uses the 0.10 checks and has no strict mode.
+
 ## 0.13.0 · Unreleased
 
 The command line now looks for things added beside the product, such as a stone, another piece of jewellery, a prop, text or a watermark.

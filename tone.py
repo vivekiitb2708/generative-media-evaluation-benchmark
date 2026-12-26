@@ -1,4 +1,5 @@
 """Compare the typical colour of each area, allowing only the small corrections an editor may make."""
+from dataclasses import dataclass
 from itertools import product
 
 import cv2
@@ -6,11 +7,30 @@ import numpy as np
 
 AREAS = 5               # Colour areas to look for, such as metal, main stone and small stones.
 SMALLEST = .04          # Ignore areas below this share of the product.
-EXPOSURE = .08          # Permitted change in brightness of the whole image.
-WHITE_BALANCE = .03     # Permitted change per colour channel, on top of exposure.
-LIGHT_SLOPE = .16       # Permitted change in brightness from the product centre to its edge.
-BORDERLINE = 1.0        # From here up to NOTICEABLE, a person should decide.
-NOTICEABLE = 1.3        # CIEDE2000 difference left after permitted corrections that counts as a shift.
+
+
+@dataclass(frozen=True)
+class ColourLimits:
+    """What an editor may change. The defaults are the loosest allowed; a client can only tighten them."""
+    exposure: float = .08          # Brightness of the whole image.
+    white_balance: float = .03     # Each colour channel, on top of exposure.
+    light_slope: float = .16       # Brightness from the product centre to its edge.
+    borderline: float = 1.0        # CIEDE2000 left after permitted corrections: a person should decide.
+    noticeable: float = 1.3        # From here it is reported as a shift.
+
+    def __post_init__(self):
+        if not (0 <= self.exposure <= .08 and 0 <= self.white_balance <= .03):
+            raise ValueError("Colour limits can only be tighter than 8% exposure and 3% white balance")
+
+    def words(self):
+        if self.exposure == self.white_balance == self.light_slope == 0:
+            return "Strict colour: no exposure, white-balance or lighting change is permitted."
+        light = "gentle lighting changes" if self.light_slope else "no lighting change"
+        return f"Colour limits: {self.exposure:.1%} exposure and {self.white_balance:.1%} white balance per channel, with {light}.".replace(".0%", "%")
+
+
+# Saving, resizing and moving alone shifted colours by up to 0.68 on the drawings, so strict mode starts above that.
+STRICT = ColourLimits(0, 0, 0, borderline=.7, noticeable=1.0)
 
 
 def ciede2000(a, b):
@@ -35,7 +55,7 @@ def ciede2000(a, b):
     return np.sqrt(np.maximum(dl**2+dc**2+(big/sh)**2+turn*dc*big/sh, 0))
 
 
-def level(before, after, mask):
+def level(before, after, mask, most):
     """Remove a gentle slope in brightness across the product, as from a moved lamp."""
     y, x = np.nonzero(mask)
     if len(x) > 20000:
@@ -58,19 +78,20 @@ def level(before, after, mask):
         if use.sum() < 200:
             return after
     slope = np.hypot(fit[1], fit[2])
-    if slope > LIGHT_SLOPE:
-        fit *= LIGHT_SLOPE/slope
+    if slope > most:
+        fit *= most/slope
     yy, xx = np.indices(mask.shape)
     return after/np.exp(fit[1]*(xx-cx)/reach+fit[2]*(yy-cy)/reach)[..., None]
 
 
-def colour_shift(before, after, mask, lab):
+def colour_shift(before, after, mask, lab, limits=ColourLimits()):
     """Find the colour area that changed most once permitted corrections are allowed for.
 
     Every permitted correction is tried and the most forgiving one is kept, so a flag
     means that no allowed exposure and white balance explains the difference.
     """
-    after = level(before, after, mask)
+    if limits.light_slope:
+        after = level(before, after, mask, limits.light_slope)
     a, b = np.float32(before[mask]), np.float32(after[mask])
     if len(a) > 40000:
         keep = np.random.default_rng(1).choice(len(a), 40000, replace=False)
@@ -86,8 +107,8 @@ def colour_shift(before, after, mask, lab):
     if not pairs:
         return None
     start, end = np.float64([p[0] for p in pairs]), np.float64([p[1] for p in pairs])
-    wb = np.linspace(1-WHITE_BALANCE, 1+WHITE_BALANCE, 5)
-    gains = np.array([[e*r, e*g, e*b] for e in np.linspace(1-EXPOSURE, 1+EXPOSURE, 9) for r, g, b in product(wb, wb, wb)])
+    wb = np.linspace(1-limits.white_balance, 1+limits.white_balance, 5)
+    gains = np.array([[e*r, e*g, e*b] for e in np.linspace(1-limits.exposure, 1+limits.exposure, 9) for r, g, b in product(wb, wb, wb)])
     tried = lab(np.clip(start[None]*gains[:, None], 0, 1))
     left = ciede2000(tried, np.broadcast_to(lab(np.clip(end, 0, 1)[None]), tried.shape))
     best = left[left.max(axis=1).argmin()]

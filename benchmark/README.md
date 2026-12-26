@@ -4,7 +4,7 @@ This test set asks one question: can a checker tell a harmless edit from a real 
 
 **These are rendered illustrations, not photographs, client images or real AI edits. The figures below say nothing about accuracy on commercial work.**
 
-## Version 0.13 handles most of these drawings, which is not the same as working on photographs
+## The checker handles most of these drawings, which is not the same as working on photographs
 
 There are two sets. The first changes the product. The second leaves the product alone and adds things beside it.
 
@@ -14,7 +14,7 @@ Validation split: 8 products, 207 pairs. Ranges are 95% intervals.
 
 | Method | Changes caught | False alarms | Precision | F1 | No answer |
 |---|---|---|---|---|---|
-| Version 0.13, command line | 99% (96% to 100%) | 3% (1% to 6%) | 96% (93% to 99%) | 98% (96% to 99%) | 2% (1% to 4%) |
+| Version 0.14 and 0.13, command line | 99% (96% to 100%) | 3% (1% to 6%) | 96% (93% to 99%) | 98% (96% to 99%) | 2% (1% to 4%) |
 | Version 0.12, command line | 96% (93% to 99%) | 0% (0% to 32%) | 100% (68% to 100%) | 98% (96% to 99%) | 2% (1% to 4%) |
 | Version 0.11, command line | 90% (86% to 95%) | 8% (5% to 11%) | 90% (87% to 94%) | 90% (88% to 93%) | 2% (1% to 4%) |
 | Version 0.10, and the browser today | 97% (93% to 99%) | 84% (68% to 96%) | 56% (50% to 62%) | 71% (66% to 76%) | 9% (8% to 9%) |
@@ -26,7 +26,23 @@ Validation split: 8 products, 207 pairs. Ranges are 95% intervals.
 
 **Read the rates with care.** The pairs come from only 8 products. The permitted limits, 8% exposure and 3% white balance, were chosen to cover the limits written into this test set. A studio with stricter or looser rules would see different results.
 
-Version 0.13 missed 1 of 8 invented parts and gave no answer for all 4 near-identical variants, which sends them to a person.
+Version 0.14 missed 1 of 8 invented parts and gave no answer for all 4 near-identical variants, which sends them to a person.
+
+### Strict colour mode
+
+Version 0.14 adds `--strict-colour` for clients who allow no colour change. The right answer then changes for three kinds of edit, so strict mode is reported separately instead of in the table above.
+
+| Validation pairs | Sent to a person, default | Sent to a person, strict |
+|---|---|---|
+| Lighting | 2 of 8 | 7 of 8 |
+| Exposure | 0 of 8 | 8 of 8 |
+| Colour correction | 1 of 8 | 8 of 8 |
+| Nine other harmless kinds | 0 of 72 | 0 of 72 |
+| Product changes answered | 82 of 83 caught | 82 of 83 caught |
+
+On development, strict mode flagged 33 of 36 colour and lighting edits and 3 of 108 other harmless pairs. The same 3 are flagged by default. Its lower limit is 0.7. Harmless saving, resizing and moving reached 0.60 on development and 0.68 on validation, so the margin is thin.
+
+As a rough check on five real photographs, none of them jewellery, strict mode cleared all 40 harmless edits and flagged all 20 product changes. We made those edits ourselves.
 
 ### Things added beside the product
 

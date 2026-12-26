@@ -63,7 +63,7 @@ def main():
     parser.add_argument("--split", choices=["development", "validation", "test"], required=True)
     parser.add_argument("--limits", type=Path, help="Development report that supplies tuned limits")
     parser.add_argument("--open-locked-test", metavar="REASON", help="Required for the test split. Recorded in the report")
-    parser.add_argument("--expect", type=Path, help="Fail if the current checker's answers differ from this report")
+    parser.add_argument("--expect", type=Path, help="Fail if the checker's answers differ, in default or strict mode from this report")
     parser.add_argument("-o", "--output", type=Path, required=True)
     args = parser.parse_args()
     if args.split == "test" and not args.open_locked_test:
@@ -88,8 +88,8 @@ def main():
         old = json.loads(args.expect.read_text(encoding="utf8"))
         if old["drawing_sha256"] != report["drawing_sha256"]:
             raise SystemExit("The drawing code changed. Publish new results before comparing")
-        new, old = report["answers"]["current"], old["answers"]["current"]
-        moved = [f"{k}: {old.get(k)} -> {v}" for k, v in new.items() if old.get(k) != v]
+        moved = [f"{name} {k}: {old['answers'][name].get(k)} -> {v}" for name in ("current", "strict")
+                 for k, v in report["answers"][name].items() if old["answers"][name].get(k) != v]
         if moved:
             raise SystemExit("Answers differ from the published report:\n"+"\n".join(moved))
         print("Matches the published report")

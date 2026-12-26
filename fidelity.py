@@ -1,6 +1,7 @@
 """Audit aligned product edits in sRGB. All processing is local."""
 import argparse
 import base64
+from dataclasses import asdict
 from html import escape
 import io
 import json
@@ -14,7 +15,7 @@ from scipy.ndimage import binary_erosion, find_objects, gaussian_filter, label, 
 
 from alignment import CannotAlign as NotComparable, align as locate, carry, open_outline
 from surroundings import examine
-from tone import BORDERLINE, NOTICEABLE, colour_shift
+from tone import STRICT, ColourLimits, colour_shift
 
 
 # CHANGED is reserved until a check can tell a product change from lighting or export.
@@ -22,7 +23,7 @@ RESULTS = ("NO CHANGE FOUND", "REVIEW", "CHANGED", "INCONCLUSIVE", "ERROR")
 SOFTEN = .8
 LARGEST = 50_000_000  # Pixels per file.
 WORK_SIDE = 2000       # Larger images are compared at this size.
-NOT_CHECKED = ["colour changes small enough to be a permitted exposure (8%) or white-balance (3%) correction",
+NOT_CHECKED = ["colour changes that fall within the colour limits",
                "faint marks beside the product, or anything added to a busy background",
                "small marks and details below the change limits",
                "the outermost pixels of the product outline"]
@@ -173,7 +174,7 @@ def prepare(ref, edit, region, settings):
                 opaque=opaque, beside=beside, busy=busy)
 
 
-def compare(reference, candidate, mask_path=None, align=True):
+def compare(reference, candidate, mask_path=None, align=True, limits=ColourLimits()):
     """Compare one pair. With align=False, sizes and positions must already match, as in the browser."""
     limit = LARGEST if align else 2_000_000
     ref, edit = load(reference, limit), load(candidate, limit)
@@ -197,7 +198,7 @@ def compare(reference, candidate, mask_path=None, align=True):
     missing = (np.asarray(edit)[..., 3] < 128) & mask
     if moved or p.get("exported"):  # Soften both, so redrawing and compression noise are not read as change.
         a, b = (gaussian_filter(v, (SOFTEN, SOFTEN, 0)) for v in (a, b))
-    shift = colour_shift(a, b, mask & ~missing, lab) if align else None
+    shift = colour_shift(a, b, mask & ~missing, lab, limits) if align else None
     b[missing] = 0
     delta = np.linalg.norm(lab(a) - lab(b), axis=2)
     changed = ((delta >= 10) & mask) | missing
@@ -224,8 +225,8 @@ def compare(reference, candidate, mask_path=None, align=True):
             gap_box = None
         elif verdict == "PASS":
             verdict, box = "REVIEW", gap_box
-        shifted = shift is not None and shift["difference"] >= BORDERLINE
-        colour_reason = "colour_shift" if shifted and shift["difference"] >= NOTICEABLE else "colour_borderline"
+        shifted = shift is not None and shift["difference"] >= limits.borderline
+        colour_reason = "colour_shift" if shifted and shift["difference"] >= limits.noticeable else "colour_borderline"
         if shifted and verdict == "PASS":
             verdict = "REVIEW"
         if p["beside"] and verdict == "PASS":
@@ -380,7 +381,7 @@ def count(rows):
     return " · ".join(f"{total} {name.lower()}" for name, total in totals if total or name != "CHANGED")
 
 
-def audit(cases, root, out, synthetic=False):
+def audit(cases, root, out, synthetic=False, limits=ColourLimits()):
     check_batch(cases)
     if out.exists():
         raise BatchError("Choose a new output folder")
@@ -389,7 +390,7 @@ def audit(cases, root, out, synthetic=False):
         name = case["id"]
         try:
             result, images = compare(root/case["reference"], root/case["candidate"],
-                                     root/case["mask"] if "mask" in case else None)
+                                     root/case["mask"] if "mask" in case else None, limits=limits)
         except Exception as error:  # One unreadable pair must never hide the others.
             message = reason(error, case)
             outcome = "INCONCLUSIVE" if isinstance(error, NotComparable) else "ERROR"
@@ -412,11 +413,11 @@ def audit(cases, root, out, synthetic=False):
             c = result["colour_shift"]
             swatches = "".join(f'<i style="background:{c[k]}"></i>' for k in ("before", "after"))
             action = (f"{swatches} The typical colour of one area ({c['share_of_product']:.0%} of the product) shifted from "
-                      f"{c['before']} to {c['after']}. No permitted exposure or white balance explains it. Check the metal and stones.")
+                      f"{c['before']} to {c['after']}. The colour limits do not explain it. Check the metal and stones.")
         elif "colour_borderline" in reasons:
             c = result["colour_shift"]
-            action = (f"Borderline colour: one area went from {c['before']} to {c['after']}, close to the limit of what 8% exposure "
-                      "and 3% white balance can explain. A person should decide.")
+            action = (f"Borderline colour: one area went from {c['before']} to {c['after']}, close to what the colour "
+                      "limits allow. A person should decide.")
         elif "outline_unclear" in reasons:
             action = ("Part of the product outline has no visible edge. Something may have been added or reshaped, "
                       "or the background may match the product.")
@@ -437,9 +438,9 @@ def audit(cases, root, out, synthetic=False):
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Product fidelity audit</title><style>{STYLE}</style>
-    <header><small>GENMEDIABENCH / 0.13</small><h1>Product fidelity audit</h1>
+    <header><small>GENMEDIABENCH / 0.14</small><h1>Product fidelity audit</h1>
     <p>{source} · {len(rows)} pairs</p><strong>{summary}</strong>
-    <p>Not checked: {"; ".join(NOT_CHECKED)}.</p></header>
+    <p>{limits.words()}</p><p>Not checked: {"; ".join(NOT_CHECKED)}.</p></header>
     {''.join(cards)}<footer>Orange indicates colour change. Pink marks lost opacity.
     Black excludes background. The white box marks the largest connected change.
     Changed pixels have ΔE76 ≥ 10 or lost opacity. SSIM near 1 indicates similar structure.
@@ -448,7 +449,7 @@ def audit(cases, root, out, synthetic=False):
     out.mkdir(parents=True, exist_ok=False)
     (out/"audit.html").write_text(html, encoding="utf8")
     (out/"audit.json").write_text(json.dumps({"schema": "fidelity/1", "synthetic": synthetic,
-                                             "not_checked": NOT_CHECKED, "rows": rows}, indent=2)+"\n", encoding="utf8")
+                                             "colour_limits": asdict(limits), "not_checked": NOT_CHECKED, "rows": rows}, indent=2)+"\n", encoding="utf8")
     print(summary)
     return rows
 
@@ -459,15 +460,24 @@ def main():
     group.add_argument("--demo", action="store_true")
     group.add_argument("--manifest", type=Path)
     parser.add_argument("-o", "--output", required=True, type=Path, help="New output folder")
+    colour = parser.add_argument_group("colour limits", "Only tighter limits than the defaults are accepted")
+    colour.add_argument("--strict-colour", action="store_true", help="Permit no exposure, white-balance or lighting change")
+    colour.add_argument("--allow-exposure", type=float, metavar="PERCENT", help="0 to 8. Default 8")
+    colour.add_argument("--allow-white-balance", type=float, metavar="PERCENT", help="0 to 3. Default 3")
     args = parser.parse_args()
+    chosen = {name: value/100 for name, value in (("exposure", args.allow_exposure), ("white_balance", args.allow_white_balance))
+              if value is not None}
+    if args.strict_colour and chosen:
+        parser.error("Use --strict-colour or separate limits, not both")
     try:
+        limits = STRICT if args.strict_colour else ColourLimits(**chosen)
         if args.demo:
             with tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
-                audit(controls(root), root, args.output, synthetic=True)
+                audit(controls(root), root, args.output, synthetic=True, limits=limits)
             return 0  # The demo contains deliberate defects, so flags are expected.
         cases = json.loads(args.manifest.read_text(encoding="utf8"))
-        return exit_code(audit(cases, args.manifest.resolve().parent, args.output))
+        return exit_code(audit(cases, args.manifest.resolve().parent, args.output, limits=limits))
     except (OSError, ValueError) as error:
         print(f"Batch not run: {error}", file=sys.stderr)
         return 2
